@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session  # type: ignore[import]
 
 from data import db_session
 from data.donor import Donor
+from logging_config import setup_logging, get_logger
 
+setup_logging()
+logger = get_logger(__name__)
 
 @contextmanager
 def session_scope() -> Iterator[Session]:
@@ -58,11 +61,12 @@ def init_db(db_path: str = "donors.sqlite") -> None:
 if __name__ == "__main__":
     init_db()
 
-    add_or_update_donor("ABC123", "+79871234567")
-    add_or_update_donor("XYZ999", "+79879879879")
+    # add_or_update_donor("ABC123", "+79871234567")
+    # add_or_update_donor("XYZ999", "+79879879879")
 
     service = MessageService()
 
-    handle_barcode_scan("ABC123", service)
-    handle_barcode_scan("srongoiiogwer", service)
+
+    # handle_barcode_scan("ABC123", service)
+    # handle_barcode_scan("srongoiiogwer", service)
 
