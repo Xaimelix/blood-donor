@@ -54,19 +54,8 @@ def handle_barcode_scan(donor_code: str, message_service: MessageService) -> Non
     message_service.send_thank_you(phone, donor_code)
 
 
-def init_db(db_path: str = "donors.sqlite") -> None:
-    db_session.global_init(db_path)
 
-
-if __name__ == "__main__":
-    init_db()
-
-    # add_or_update_donor("ABC123", "+79871234567")
-    # add_or_update_donor("XYZ999", "+79879879879")
-
-    service = MessageService()
-
-
-    # handle_barcode_scan("ABC123", service)
-    # handle_barcode_scan("srongoiiogwer", service)
+# if __name__ == "__main__":
+#     init_db()
+#     service = MessageService()
 

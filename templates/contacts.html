@@ -14,9 +14,12 @@
     <div class="container">
         <div class="contacts-grid">
             <div class="contact-card">
-                <h2>Проект РУДН</h2>
+                <div class="contact-logo-container">
+                    <h2>Проект РУДН</h2>
+                    <img src="{{ url_for('static', filename='images/rudn.png') }}" alt="РУДН" class="contact-logo" style="width: 100px; height: 100px;">
+                </div>
+                <div class="contact-info-container">
                 <p>Российский университет дружбы народов</p>
-                <div class="contact-info">
                     <p><strong>Адрес:</strong></p>
                     <p>г. Москва, ул. Миклухо-Маклая, д. 6</p>
                 </div>

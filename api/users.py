@@ -1,5 +1,5 @@
+# api/users.py DO NOT USE THIS FILE, SAVED FOR LEGACY SUPPORT
 from flask import Blueprint, request, jsonify, abort, make_response
-
 from data.user import User
 from schemas import UserCreate, UserResponse
 from api.dependencies import get_db_session

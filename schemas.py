@@ -37,7 +37,7 @@ class NotificationResponse(BaseModel):
     phone_number: str
     transport_response: dict
 
-
+# UserCreate and UserResponse are not used in the project, saved for legacy support
 class UserCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=128, description="Имя пользователя")
     gender: Gender = Field(..., description="Пол: male, female, other")

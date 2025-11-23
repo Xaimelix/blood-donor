@@ -1,3 +1,4 @@
+# data/user.py DO NOT USE THIS FILE, SAVED FOR LEGACY SUPPORT
 from datetime import date
 from enum import Enum as PyEnum
 

@@ -2,11 +2,9 @@ import logging
 import time
 from flask import Flask, request, g
 
-from api import app as api_app
-from data import db_session
+from api import app 
+from api import init_db
 from logging_config import setup_logging, get_logger
-
-DB_PATH = "donors.sqlite"
 
 # Инициализация логирования
 setup_logging()
@@ -48,27 +46,25 @@ class LoggingMiddleware:
             )
 
 
-def create_application() -> Flask:
-    application = api_app
+# def create_application() -> Flask:
+#     application = Flask(__name__)
     
-    # Инициализация базы данных
-    logger.info("Запуск приложения...")
-    try:
-        db_session.global_init(DB_PATH)
-        logger.info(f"База данных инициализирована: {DB_PATH}")
-    except Exception as e:
-        logger.error(f"Ошибка при инициализации базы данных: {str(e)}", exc_info=True)
-        raise
+#     # Инициализация базы данных
+#     logger.info("Запуск приложения...")
+#     try:
+#         db_session.global_init(DB_PATH)
+#         logger.info(f"База данных инициализирована: {DB_PATH}")
+#     except Exception as e:
+#         logger.error(f"Ошибка при инициализации базы данных: {str(e)}", exc_info=True)
+#         raise
     
-    logger.info("Приложение успешно запущено")
+#     logger.info("Приложение успешно запущено")
+#     # Добавляем middleware для логирования
+#     LoggingMiddleware(application)
     
-    # Добавляем middleware для логирования
-    LoggingMiddleware(application)
-    
-    return application
+#     return application
 
-
-app = create_application()
 
 if __name__ == "__main__":
-    app.run()
+    init_db()
+    app.run(debug=True)
