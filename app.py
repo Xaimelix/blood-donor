@@ -1,9 +1,9 @@
-import logging
 import time
-from flask import Flask, request, g
+import logging
+from fastapi import Request
+from starlette.middleware.base import BaseHTTPMiddleware
 
-from api import app 
-from api import init_db
+from api import app
 from logging_config import setup_logging, get_logger
 
 # Инициализация логирования
@@ -11,60 +11,43 @@ setup_logging()
 logger = get_logger(__name__)
 
 
-class LoggingMiddleware:
+class LoggingMiddleware(BaseHTTPMiddleware):
     """Middleware для логирования HTTP запросов и ответов."""
     
-    def __init__(self, app):
-        self.app = app
-        app.before_request(self.before_request)
-        app.after_request(self.after_request)
-        app.teardown_request(self.teardown_request)
-    
-    def before_request(self):
-        g.start_time = time.time()
-        client_ip = request.environ.get('REMOTE_ADDR', 'unknown')
+    async def dispatch(self, request: Request, call_next):
+        start_time = time.time()
+        client_ip = request.client.host if request.client else "unknown"
+        
         logger.info(
-            f"Входящий запрос: {request.method} {request.path} "
+            f"Входящий запрос: {request.method} {request.url.path} "
             f"от {client_ip}"
         )
-    
-    def after_request(self, response):
-        process_time = time.time() - g.start_time
-        logger.info(
-            f"Ответ: {request.method} {request.path} - "
-            f"Статус: {response.status_code} - "
-            f"Время обработки: {process_time:.3f}с"
-        )
-        return response
-    
-    def teardown_request(self, exception):
-        if exception:
-            process_time = time.time() - g.start_time
+        
+        try:
+            response = await call_next(request)
+            process_time = time.time() - start_time
+            
+            logger.info(
+                f"Ответ: {request.method} {request.url.path} - "
+                f"Статус: {response.status_code} - "
+                f"Время обработки: {process_time:.3f}с"
+            )
+            
+            return response
+        except Exception as e:
+            process_time = time.time() - start_time
             logger.error(
-                f"Ошибка при обработке запроса {request.method} {request.path}: {str(exception)}",
+                f"Ошибка при обработке запроса {request.method} {request.url.path}: {str(e)}",
                 exc_info=True
             )
+            raise
 
 
-# def create_application() -> Flask:
-#     application = Flask(__name__)
-    
-#     # Инициализация базы данных
-#     logger.info("Запуск приложения...")
-#     try:
-#         db_session.global_init(DB_PATH)
-#         logger.info(f"База данных инициализирована: {DB_PATH}")
-#     except Exception as e:
-#         logger.error(f"Ошибка при инициализации базы данных: {str(e)}", exc_info=True)
-#         raise
-    
-#     logger.info("Приложение успешно запущено")
-#     # Добавляем middleware для логирования
-#     LoggingMiddleware(application)
-    
-#     return application
+# Добавляем middleware
+app.add_middleware(LoggingMiddleware)
 
 
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    import uvicorn
+    logger.info("Запуск приложения...")
+    uvicorn.run(app, host="127.0.0.1", port=5000, log_level="info")

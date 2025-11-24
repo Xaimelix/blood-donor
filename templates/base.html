@@ -34,7 +34,7 @@
                     <a href="/contacts" class="nav-link {% if active_page == 'contacts' %}active{% endif %}">Контакты</a>
                 </nav>
                 <div class="header-right">
-                    {% if current_user.is_authenticated %}  <!-- current_user is a global variable that is set in the login_user function -->
+                    {% if current_user %}
                         <a href="/profile" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
                         <a href="/logout" class="nav-link {% if active_page == 'logout' %}active{% endif %}">Выйти</a>
                     {% else %}

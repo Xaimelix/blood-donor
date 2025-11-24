@@ -1,26 +1,37 @@
-from flask import Flask
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-# from .api_routes import router
-from .donors_routes import donors_router
-from .web_routes import web_router
+from .donors_routes import router as donors_router
+from .web_routes import router as web_router
 from data import db_session
 
-app = Flask(
-    __name__,
-    static_folder="../static",
-    static_url_path="/static",
-    template_folder="../templates"
-)
 
 def init_db(db_path: str = "donors.sqlite") -> None:
+    """Инициализация базы данных"""
     db_session.global_init(db_path)
 
-app.config["JSON_AS_ASCII"] = False
 
-# API роуты
-app.register_blueprint(donors_router)
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    """Lifecycle events для приложения"""
+    # Startup
+    init_db()
+    yield
+    # Shutdown (если нужно что-то закрыть)
 
-# Веб-роуты
-app.register_blueprint(web_router)
 
+app = FastAPI(
+    title="SMS-Спаситель",
+    description="Цифровая платформа для управления донорами крови",
+    version="0.1.0",
+    lifespan=lifespan
+)
+
+# Подключение статических файлов
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Подключение роутеров
+app.include_router(donors_router, prefix="/donors", tags=["donors"])
+app.include_router(web_router, tags=["web"])
 

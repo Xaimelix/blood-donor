@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль донора - {{ donor_code }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Профиль донора</h1>
+        <p class="page-subtitle">Код донора: {{ donor_code }}</p>
+    </div>
+</section>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="profile-card">
+            <h2>Информация о доноре</h2>
+            <div class="profile-info">
+                <div class="info-item">
+                    <span class="info-label">Код донора:</span>
+                    <span class="info-value">{{ donor_code }}</span>
+                </div>
+                <!-- Здесь можно добавить больше информации о доноре -->
+            </div>
+        </div>
+        
+        <div class="profile-card">
+            <h2>История донаций</h2>
+            <p>Здесь будет отображаться история донаций донора.</p>
+        </div>
+        
+        <div class="profile-card">
+            <h2>Рекомендации</h2>
+            <p>Персональные рекомендации по восстановлению после донации.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

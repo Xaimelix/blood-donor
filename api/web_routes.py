@@ -1,48 +1,89 @@
-from flask import Blueprint, render_template, request
-from flask import redirect, url_for
+from fastapi import APIRouter, Request, Depends, Form, HTTPException, status
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
+from datetime import date
+from typing import Optional
+
 from data.donor import Donor
 from data.support_request import SupportRequest
 from .dependencies import get_db_session
-from flask_login import login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 
-web_router = Blueprint("web", __name__)
+router = APIRouter()
+templates = Jinja2Templates(directory="templates")
 
 
-@web_router.get("/")
-def index():
+# Временная заглушка для current_user (позже можно добавить аутентификацию)
+def get_current_user(request: Request):
+    """Получить текущего пользователя (заглушка)"""
+    # TODO: Реализовать аутентификацию через JWT или сессии
+    return None
+
+
+@router.get("/", response_class=HTMLResponse)
+def index(request: Request):
     """Главная страница - О Проекте"""
-    return render_template("index.html", active_page="index", current_user=current_user)
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "active_page": "index",
+            "current_user": None
+        }
+    )
 
 
-@web_router.get("/doctors")
-def doctors():
+@router.get("/doctors", response_class=HTMLResponse)
+def doctors(request: Request):
     """Страница с информацией для врачей"""
-    return render_template("doctors.html", active_page="doctors", current_user=current_user)
+    return templates.TemplateResponse(
+        "doctors.html",
+        {
+            "request": request,
+            "active_page": "doctors",
+            "current_user": None
+        }
+    )
 
 
-@web_router.get("/recovery")
-def recovery():
+@router.get("/recovery", response_class=HTMLResponse)
+def recovery(request: Request):
     """Страница с информацией о восстановлении после донации"""
-    return render_template("recovery.html", active_page="recovery", current_user=current_user)
+    return templates.TemplateResponse(
+        "recovery.html",
+        {
+            "request": request,
+            "active_page": "recovery",
+            "current_user": None
+        }
+    )
 
 
-@web_router.get("/contacts")
-def contacts_get():
+@router.get("/contacts", response_class=HTMLResponse)
+def contacts_get(request: Request):
     """Страница контактов"""
-    return render_template("contacts.html", active_page="contacts", current_user=current_user)
+    return templates.TemplateResponse(
+        "contacts.html",
+        {
+            "request": request,
+            "active_page": "contacts",
+            "current_user": None
+        }
+    )
 
 
-@web_router.post("/contacts")
-def contacts_post():
+@router.post("/contacts", response_class=HTMLResponse)
+def contacts_post(
+    request: Request,
+    name: str = Form(...),
+    email: str = Form(...),
+    subject: str = Form(...),
+    message: str = Form(...),
+    session: Session = Depends(get_db_session)
+):
     """Обработка формы обратной связи с сохранением в БД"""
-    session = get_db_session()
     try:
-        name = request.form.get("name")
-        email = request.form.get("email")
-        subject = request.form.get("subject")
-        message = request.form.get("message")
-        
         support_request = SupportRequest(
             name=name,
             email=email,
@@ -52,75 +93,166 @@ def contacts_post():
         session.add(support_request)
         session.commit()
         
-        return render_template(
+        return templates.TemplateResponse(
             "contacts.html",
-            active_page="contacts",
-            current_user=current_user,
-            success=True,
-            message="Спасибо! Ваше сообщение отправлено и зарегистрировано."
+            {
+                "request": request,
+                "active_page": "contacts",
+                "current_user": None,
+                "success": True,
+                "message": "Спасибо! Ваше сообщение отправлено и зарегистрировано."
+            }
         )
     except Exception as e:
         session.rollback()
-        return render_template(
+        return templates.TemplateResponse(
             "contacts.html",
-            active_page="contacts",
-            current_user=current_user,
-            success=False,
-            message=f"Произошла ошибка при отправке сообщения: {str(e)}"
+            {
+                "request": request,
+                "active_page": "contacts",
+                "current_user": None,
+                "success": False,
+                "message": f"Произошла ошибка при отправке сообщения: {str(e)}"
+            }
         )
-    finally:
-        session.close()
 
 
-@web_router.get("/login")
-def login_get():
+@router.get("/login", response_class=HTMLResponse)
+def login_get(request: Request):
+    """Страница входа"""
+    return templates.TemplateResponse(
+        "login.html",
+        {
+            "request": request,
+            "active_page": "login",
+            "current_user": None
+        }
+    )
+
+
+@router.post("/login", response_class=HTMLResponse)
+def login_post(
+    request: Request,
+    phone_number: str = Form(...),
+    password: str = Form(...),
+    session: Session = Depends(get_db_session)
+):
     """Обработка формы входа"""
-    return render_template("login.html", active_page="login", current_user=current_user)
+    donor = session.query(Donor).filter(Donor.phone_number == phone_number).one_or_none()
+    if donor and donor.check_password(password):
+        # TODO: Создать сессию/JWT токен
+        return RedirectResponse(url=f"/profile/{donor.donor_code}", status_code=status.HTTP_302_FOUND)
+    else:
+        return templates.TemplateResponse(
+            "login.html",
+            {
+                "request": request,
+                "active_page": "login",
+                "current_user": None,
+                "error": "Неверный номер телефона или пароль"
+            },
+            status_code=status.HTTP_401_UNAUTHORIZED
+        )
 
 
-@web_router.get("/register")
-def register_get():
+@router.get("/register", response_class=HTMLResponse)
+def register_get(request: Request):
     """Страница регистрации"""
-    return render_template("register.html", active_page="register", current_user=current_user)
+    return templates.TemplateResponse(
+        "register.html",
+        {
+            "request": request,
+            "active_page": "register",
+            "current_user": None
+        }
+    )
 
 
-@web_router.post("/register")
-def register_post():
+@router.post("/register", response_class=HTMLResponse)
+def register_post(
+    request: Request,
+    donor_code: str = Form(...),
+    password: str = Form(...),
+    phone_number: str = Form(...),
+    gender: str = Form(...),
+    birth_date: str = Form(...),
+    session: Session = Depends(get_db_session)
+):
     """Обработка формы регистрации"""
-    session = get_db_session()
-    donor_code = request.form.get("donor_code")
-    password = request.form.get("password")
-    phone_number = request.form.get("phone_number")
-    gender = request.form.get("gender")
-    birth_date = request.form.get("birth_date")
-    
     try:
-        donor = Donor(donor_code=donor_code, password=generate_password_hash(password), phone_number=phone_number, gender=gender, birth_date=birth_date)
+        # Парсим дату из строки
+        birth_date_obj = date.fromisoformat(birth_date)
+        
+        # Проверяем, не существует ли уже донор с таким кодом или телефоном
+        existing_donor = session.query(Donor).filter(
+            (Donor.donor_code == donor_code) | (Donor.phone_number == phone_number)
+        ).one_or_none()
+        
+        if existing_donor:
+            return templates.TemplateResponse(
+                "register.html",
+                {
+                    "request": request,
+                    "active_page": "register",
+                    "current_user": None,
+                    "error": "Донор с таким кодом или номером телефона уже существует"
+                },
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
+        donor = Donor(
+            donor_code=donor_code,
+            phone_number=phone_number,
+            gender=gender,
+            birth_date=birth_date_obj
+        )
+        donor.set_password(password)
         session.add(donor)
         session.commit()
-        return redirect(url_for("web.profile", donor_code=donor_code))
+        
+        return RedirectResponse(url=f"/profile/{donor_code}", status_code=status.HTTP_302_FOUND)
+    except ValueError as e:
+        return templates.TemplateResponse(
+            "register.html",
+            {
+                "request": request,
+                "active_page": "register",
+                "current_user": None,
+                "error": f"Ошибка формата данных: {str(e)}"
+            },
+            status_code=status.HTTP_400_BAD_REQUEST
+        )
     except Exception as e:
         session.rollback()
-        return render_template("register.html", active_page="register", current_user=current_user, error=str(e))
-    finally:
-        session.close()
+        return templates.TemplateResponse(
+            "register.html",
+            {
+                "request": request,
+                "active_page": "register",
+                "current_user": None,
+                "error": str(e)
+            },
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
 
 
-@web_router.post("/login")
-def login_post():
-    """Обработка формы входа"""
-    session = get_db_session()
-    phone_number = request.form.get("phone_number")
-    password = request.form.get("password")
-    donor = session.query(Donor).filter(Donor.phone_number == phone_number).one_or_none()
-    if donor and check_password_hash(donor.password, password):
-        return redirect(url_for("web.profile", phone_number=phone_number))
-    else:
-        return render_template("login.html", active_page="login", current_user=current_user, error="Неверный номер телефона или пароль"), 401
-
-
-@web_router.get("/profile/<donor_code>")
-@login_required
-def profile(donor_code):
+@router.get("/profile/{donor_code}", response_class=HTMLResponse)
+def profile(request: Request, donor_code: str, session: Session = Depends(get_db_session)):
     """Страница профиля"""
-    return render_template("profile.html", active_page="profile", donor_code=donor_code, current_user=current_user)
+    # TODO: Добавить проверку аутентификации
+    donor = session.query(Donor).filter(Donor.donor_code == donor_code).one_or_none()
+    if not donor:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Донор не найден"
+        )
+    
+    return templates.TemplateResponse(
+        "profile.html",
+        {
+            "request": request,
+            "active_page": "profile",
+            "donor_code": donor_code,
+            "current_user": None
+        }
+    )

@@ -25,10 +25,10 @@
             <div class="auth-alert error">{{ error }}</div>
             {% endif %}
 
-            <form action="{{ url_for('web.register_post') }}" method="post" class="auth-form">
+            <form action="/register" method="post" class="auth-form">
                 <div class="form-group">
                     <label for="donor_code">Код донора</label>
-                    <input type="text" id="donor_code" name="donor_code" value="{{ request.form.get('donor_code', '') }}" required>
+                    <input type="text" id="donor_code" name="donor_code" {% if form_data and form_data.get('donor_code') %}value="{{ form_data.get('donor_code') }}"{% endif %} required>
                 </div>
                 <div class="form-group">
                     <label for="password">Пароль</label>
@@ -36,25 +36,25 @@
                 </div>
                 <div class="form-group">
                     <label for="phone_number">Номер телефона</label>
-                    <input type="tel" id="phone_number" name="phone_number" placeholder="+7 999 000 00 00" value="{{ request.form.get('phone_number', '') }}" required>
+                    <input type="tel" id="phone_number" name="phone_number" placeholder="+7 999 000 00 00" {% if form_data and form_data.get('phone_number') %}value="{{ form_data.get('phone_number') }}"{% endif %} required>
                 </div>
                 <div class="form-group">
                     <label for="gender">Пол</label>
                     <select id="gender" name="gender" required>
-                        <option value="" disabled {% if not request.form.get('gender') %}selected{% endif %}>Выберите</option>
-                        <option value="male" {% if request.form.get('gender') == 'male' %}selected{% endif %}>Мужской</option>
-                        <option value="female" {% if request.form.get('gender') == 'female' %}selected{% endif %}>Женский</option>
+                        <option value="" disabled {% if not form_data or not form_data.get('gender') %}selected{% endif %}>Выберите</option>
+                        <option value="male" {% if form_data and form_data.get('gender') == 'male' %}selected{% endif %}>Мужской</option>
+                        <option value="female" {% if form_data and form_data.get('gender') == 'female' %}selected{% endif %}>Женский</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="birth_date">Дата рождения</label>
-                    <input type="date" id="birth_date" name="birth_date" value="{{ request.form.get('birth_date', '') }}" required>
+                    <input type="date" id="birth_date" name="birth_date" {% if form_data and form_data.get('birth_date') %}value="{{ form_data.get('birth_date') }}"{% endif %} required>
                 </div>
                 <button type="submit" class="submit-button">Создать аккаунт</button>
             </form>
 
             <div class="auth-extra">
-                <p>Уже зарегистрированы? <a href="{{ url_for('web.login_get') }}">Войдите</a></p>
+                <p>Уже зарегистрированы? <a href="/login">Войдите</a></p>
             </div>
         </div>
 

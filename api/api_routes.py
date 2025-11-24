@@ -1,1 +1,7 @@
-# api/api_routes.py for all future routes
+# api/api_routes.py - Дополнительные API роуты для будущего расширения
+from fastapi import APIRouter
+
+router = APIRouter()
+
+# Здесь можно добавить дополнительные API роуты в будущем
+# Например, роуты для работы с пользователями, статистикой и т.д.

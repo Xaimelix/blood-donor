@@ -12,13 +12,17 @@ class DonorBase(BaseModel):
 
 class DonorCreate(DonorBase):
     phone_number: str = Field(..., min_length=5, max_length=32)
+    gender: Gender = Field(..., description="Пол: male, female, other")
+    birth_date: date = Field(..., description="Дата рождения (YYYY-MM-DD)")
 
 
 class DonorResponse(DonorBase):
     phone_number: str
+    gender: str
+    birth_date: date
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class NotificationRequest(BaseModel):
