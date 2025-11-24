@@ -60,7 +60,7 @@ blood-donor/
 ## 📋 Требования
 
 - Python ≥ 3.12
-- pip
+- Poetry ≥ 2.2 (https://python-poetry.org/docs/#installation)
 - SQLite (входит в состав Python)
 
 ## ⚡ Быстрый старт
@@ -72,27 +72,15 @@ git clone <repo-url>
 cd blood-donor
 ```
 
-### 2. Создание виртуального окружения
-
-**Windows:**
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-**Linux/macOS:**
-```bash
-python -m venv venv
-source venv/bin/activate
-```
-
-### 3. Установка зависимостей
+### 2. Инициализация окружения Poetry
 
 ```bash
-pip install -r requirements.txt
+poetry install
 ```
 
-### 4. Настройка конфигурации
+Команда создаст виртуальное окружение `.venv/` и установит все зависимости из `pyproject.toml`/`poetry.lock`.
+
+### 3. Настройка конфигурации
 
 Создайте файл `config.env` в корне проекта:
 
@@ -102,7 +90,7 @@ SMS_API_KEY=ваш_api_ключ_из_p1sms
 
 > **Важно**: Файл `config.env` уже содержит пример ключа. Для продакшена замените его на ваш реальный API-ключ от p1sms.ru.
 
-### 5. Инициализация базы данных
+### 4. Инициализация базы данных
 
 База данных создастся автоматически при первом запуске приложения. Если нужно создать вручную:
 
@@ -110,16 +98,16 @@ SMS_API_KEY=ваш_api_ключ_из_p1sms
 python -c "from data import db_session; db_session.global_init('donors.sqlite')"
 ```
 
-### 6. Запуск приложения
+### 5. Запуск приложения
 
 ```bash
-python app.py
+poetry run python app.py
 ```
 
 Или через Flask CLI:
 
 ```bash
-flask --app app run --debug
+poetry run flask --app app run --debug
 ```
 
 Приложение будет доступно по адресу: `http://127.0.0.1:5000`

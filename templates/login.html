@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в личный кабинет{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Вход для доноров</h1>
+        <p class="page-subtitle">Авторизуйтесь, чтобы увидеть свою историю донаций и рекомендации по восстановлению.</p>
+    </div>
+</section>
+
+<section class="auth-section">
+    <div class="container auth-grid">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <a href="/login" class="auth-tab active">Войти</a>
+                <a href="/register" class="auth-tab">Регистрация</a>
+            </div>
+
+            <h2>Добро пожаловать!</h2>
+            <p>Введите код донора и пароль, чтобы продолжить.</p>
+
+            {% if error %}
+            <div class="auth-alert error">{{ error }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('web.login_post', phone_number=phone_number) }}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="phone_number">Номер телефона</label>
+                    <input type="text" id="phone_number" name="phone_number" value="{{ phone_number }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="submit-button">Войти</button>
+            </form>
+
+            <div class="auth-extra">
+                <p>Нет аккаунта? <a href="{{ url_for('web.register_get') }}">Зарегистрируйтесь</a></p>
+            </div>
+        </div>
+
+        <div class="auth-info">
+            <h3>Зачем входить?</h3>
+            <p>Личный кабинет сохраняет все ваши донации, рекомендации врачей и напоминания о следующей сдаче крови.</p>
+            <ul class="auth-info-list">
+                <li><span class="auth-info-icon">🩸</span>Просматривайте историю донаций и статус анализов.</li>
+                <li><span class="auth-info-icon">📅</span>Получайте напоминания о подходящем времени повторной сдачи.</li>
+                <li><span class="auth-info-icon">💬</span>Общайтесь с врачами и поддержкой проекта напрямую.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

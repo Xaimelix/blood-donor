@@ -1,0 +1,22 @@
+[project]
+name = "blood-donor"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "xaimelix",email = "xaimfolk355@yandex.ru"},
+    {name = "Sergey Gritsko",email = "1032251953@pfur.ru"},
+    {name = "rize",email = "1132243536@pfur.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask (>=3.1.2,<4.0.0)",
+    "sqlalchemy (>=2.0.44,<3.0.0)",
+    "requests (>=2.32.5,<3.0.0)",
+    "dotenv (>=0.9.9,<0.10.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

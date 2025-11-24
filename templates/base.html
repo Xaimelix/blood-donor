@@ -34,8 +34,13 @@
                     <a href="/contacts" class="nav-link {% if active_page == 'contacts' %}active{% endif %}">Контакты</a>
                 </nav>
                 <div class="header-right">
-                    <span class="header-icon">📷</span>
-                    <span class="header-icon">👤</span>
+                    {% if current_user.is_authenticated %}  <!-- current_user is a global variable that is set in the login_user function -->
+                        <a href="/profile" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        <a href="/logout" class="nav-link {% if active_page == 'logout' %}active{% endif %}">Выйти</a>
+                    {% else %}
+                        <a href="/login" class="nav-link {% if active_page == 'login' %}active{% endif %}">Войти</a>
+                        <a href="/register" class="nav-link {% if active_page == 'register' %}active{% endif %}">Регистрация</a>
+                    {% endif %}
                 </div>
             </div>
         </div>

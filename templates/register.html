@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация донора{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Создайте личный кабинет</h1>
+        <p class="page-subtitle">Заполните короткую форму, чтобы отслеживать свои донации и получать напоминания.</p>
+    </div>
+</section>
+
+<section class="auth-section">
+    <div class="container auth-grid">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <a href="/login" class="auth-tab">Войти</a>
+                <a href="/register" class="auth-tab active">Регистрация</a>
+            </div>
+
+            <h2>Профиль донора</h2>
+            <p>Данные нужны для идентификации и связи с вами. Их видят только врачи и команда проекта.</p>
+
+            {% if error %}
+            <div class="auth-alert error">{{ error }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('web.register_post') }}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="donor_code">Код донора</label>
+                    <input type="text" id="donor_code" name="donor_code" value="{{ request.form.get('donor_code', '') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone_number">Номер телефона</label>
+                    <input type="tel" id="phone_number" name="phone_number" placeholder="+7 999 000 00 00" value="{{ request.form.get('phone_number', '') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">Пол</label>
+                    <select id="gender" name="gender" required>
+                        <option value="" disabled {% if not request.form.get('gender') %}selected{% endif %}>Выберите</option>
+                        <option value="male" {% if request.form.get('gender') == 'male' %}selected{% endif %}>Мужской</option>
+                        <option value="female" {% if request.form.get('gender') == 'female' %}selected{% endif %}>Женский</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="birth_date">Дата рождения</label>
+                    <input type="date" id="birth_date" name="birth_date" value="{{ request.form.get('birth_date', '') }}" required>
+                </div>
+                <button type="submit" class="submit-button">Создать аккаунт</button>
+            </form>
+
+            <div class="auth-extra">
+                <p>Уже зарегистрированы? <a href="{{ url_for('web.login_get') }}">Войдите</a></p>
+            </div>
+        </div>
+
+        <div class="auth-info">
+            <h3>Зачем нужен профиль?</h3>
+            <p>После регистрации вы сможете:</p>
+            <ul class="auth-info-list">
+                <li><span class="auth-info-icon">✅</span>Получать мгновенные SMS-уведомления о результатах анализов.</li>
+                <li><span class="auth-info-icon">🎯</span>Видеть персональные рекомендации по восстановлению.</li>
+                <li><span class="auth-info-icon">🤝</span>Общаться с врачами и поддержкой проекта в одном окне.</li>
+                <li><span class="auth-info-icon">🏅</span>Получать благодарности и отслеживать вклад в спасение людей.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
