@@ -47,6 +47,10 @@ class UserCreate(BaseModel):
     gender: Gender = Field(..., description="Пол: male, female, other")
     birth_date: date = Field(..., description="Дата рождения (YYYY-MM-DD)")
     phone_number: str = Field(..., min_length=5, max_length=32, description="Номер телефона")
+    is_doc: bool = Field(
+        default=False,
+        description="Флаг врача: True — врач, False — обычный пользователь"
+    )
 
 
 class UserResponse(BaseModel):
@@ -55,6 +59,7 @@ class UserResponse(BaseModel):
     gender: str
     birth_date: date
     phone_number: str
+    is_doc: bool
 
     class Config:
         from_attributes = True

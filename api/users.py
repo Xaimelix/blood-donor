@@ -35,7 +35,8 @@ def register_user():
             name=payload.name,
             gender=payload.gender.value,
             birth_date=payload.birth_date,
-            phone_number=payload.phone_number
+            phone_number=payload.phone_number,
+            is_doc=payload.is_doc
         )
         session.add(user)
         session.commit()
