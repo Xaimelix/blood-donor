@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .donors_routes import router as donors_router
 from .web_routes import router as web_router
+from .doctors_routes import router as doctors_router
 from data import db_session
 
 
@@ -33,5 +34,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Подключение роутеров
 app.include_router(donors_router, prefix="/donors", tags=["donors"])
+app.include_router(doctors_router, prefix="/doctors", tags=["doctors"])
 app.include_router(web_router, tags=["web"])
 

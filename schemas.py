@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 
 from data.user import Gender
 
@@ -77,5 +77,33 @@ class SupportRequestResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class DoctorCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128, description="Имя врача")
+    email: EmailStr = Field(..., description="Email адрес врача (уникальный)")
+    phone_number: str = Field(..., min_length=5, max_length=32, description="Номер телефона")
+    specialization: str = Field(..., min_length=1, max_length=128, description="Специализация врача")
+    password: str = Field(..., min_length=6, description="Пароль для аутентификации (минимум 6 символов)")
+
+
+class DoctorResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    phone_number: str
+    specialization: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class DoctorUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=128, description="Имя врача")
+    phone_number: Optional[str] = Field(None, min_length=5, max_length=32, description="Номер телефона")
+    specialization: Optional[str] = Field(None, min_length=1, max_length=128, description="Специализация врача")
+    email: Optional[EmailStr] = Field(None, description="Email адрес врача (уникальный)")
+    password: Optional[str] = Field(None, min_length=6, description="Новый пароль (минимум 6 символов)")
 
 

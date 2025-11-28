@@ -41,3 +41,4 @@ flask==3.1.0
 python-barcode
 opencv-python
 pyzbar
+Jinja2>=3.1.0

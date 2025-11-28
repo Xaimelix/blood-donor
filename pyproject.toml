@@ -2,22 +2,21 @@
 name = "blood-donor"
 version = "0.1.0"
 description = ""
+package-mode = false
 authors = [
-    {name = "xaimelix",email = "xaimfolk355@yandex.ru"},
-    {name = "Sergey Gritsko",email = "1032251953@pfur.ru"},
-    {name = "rize",email = "1132243536@pfur.ru"}
+    {name = "xaimelix",email = "xaimfolk355@yandex.ru"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi (>=0.115.0,<1.0.0)",
-    "uvicorn[standard] (>=0.32.0,<1.0.0)",
-    "jinja2 (>=3.1.4,<4.0.0)",
-    "python-multipart (>=0.0.12,<1.0.0)",
+    "fastapi (>=0.122.0,<0.123.0)",
+    "jinja2 (>=3.1.0,<4.0.0)",
     "sqlalchemy (>=2.0.44,<3.0.0)",
     "requests (>=2.32.5,<3.0.0)",
-    "dotenv (>=0.9.9,<0.10.0)",
-    "werkzeug (>=3.1.0,<4.0.0)"
+    "pyzbar (>=0.1.9,<0.2.0)",
+    "logging (>=0.4.9.6,<0.5.0.0)",
+    "starlette (>=0.50.0,<0.51.0)",
+    "pydantic (>=2.12.4,<3.0.0)"
 ]
 
 
