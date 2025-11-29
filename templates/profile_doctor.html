@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль врача - {{ doctor.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-hero-logo-container">
+            <img src="/static/images/logo_main.png" alt="DonorConnect" class="page-hero-logo">
+        </div>
+        <h1 class="page-title">Профиль врача</h1>
+        <p class="page-subtitle">{{ doctor.name }}</p>
+    </div>
+</section>  
+
+<section class="profile-section">
+    <div class="container">
+        <div class="profile-card">
+            <h2>Информация о враче</h2>
+            <div class="profile-info">
+                <div class="info-item">
+                    <span class="info-label">ID:</span>
+                    <span class="info-value">{{ doctor_id }}</span>
+                </div>
+                {% if doctor %}
+                <div class="info-item">
+                    <span class="info-label">ФИО:</span>
+                    <span class="info-value">{{ doctor.name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ doctor.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Телефон:</span>
+                    <span class="info-value">{{ doctor.phone_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Специализация:</span>
+                    <span class="info-value">{{ doctor.specialization }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Дата регистрации:</span>
+                    <span class="info-value">{{ doctor.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="profile-card">
+            <h2>Управление донорами</h2>
+            <p>Здесь будет интерфейс для управления донорами и отправки уведомлений.</p>
+            <div style="margin-top: 20px;">
+                <a href="/donors/" class="submit-button" style="display: inline-block; text-decoration: none; margin-right: 10px;">Список доноров (API)</a>
+            </div>
+        </div>
+        
+        <div class="profile-card">
+            <h2>Статистика</h2>
+            <p>Здесь будет отображаться статистика по донорам и донациям.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

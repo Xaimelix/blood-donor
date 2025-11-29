@@ -10,7 +10,6 @@ class Donor(SqlAlchemyBase):
     __tablename__ = "donors"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    donor_code: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     phone_number: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
     gender: Mapped[str] = mapped_column(String(16), nullable=False)
     birth_date: Mapped[date] = mapped_column(Date, nullable=False)

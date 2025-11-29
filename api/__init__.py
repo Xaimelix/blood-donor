@@ -5,10 +5,11 @@ from fastapi.staticfiles import StaticFiles
 from .donors_routes import router as donors_router
 from .web_routes import router as web_router
 from .doctors_routes import router as doctors_router
+from .application_routes import router as applications_router
 from data import db_session
 
 
-def init_db(db_path: str = "donors.sqlite") -> None:
+def init_db(db_path: str = "database.sqlite") -> None:
     """Инициализация базы данных"""
     db_session.global_init(db_path)
 
@@ -33,7 +34,10 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Подключение роутеров
+# Важно: web_router должен быть подключен ПЕРЕД doctors_router,
+# чтобы веб-роуты /doctors/register, /doctors/login обрабатывались корректно
 app.include_router(donors_router, prefix="/donors", tags=["donors"])
-app.include_router(doctors_router, prefix="/doctors", tags=["doctors"])
 app.include_router(web_router, tags=["web"])
+app.include_router(doctors_router, prefix="/doctors", tags=["doctors"])
+app.include_router(applications_router, prefix="/applications", tags=["applications"])
 

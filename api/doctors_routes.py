@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
 from typing import List
 import logging
@@ -79,6 +79,21 @@ def create_doctor(
         )
 
 
+@router.get("/", response_model=List[DoctorResponse])
+def list_doctors(session: Session = Depends(get_db_session)):
+    """Получить список всех врачей"""
+    try:
+        doctors = session.query(Doctor).all()
+        logger.info(f"Doctors found: {len(doctors)}")
+        return [DoctorResponse.model_validate(doctor) for doctor in doctors]
+    except Exception as e:
+        logger.error(f"Error getting doctors: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
 @router.get("/{doctor_id}", response_model=DoctorResponse)
 def get_doctor(
     doctor_id: int,
@@ -93,21 +108,6 @@ def get_doctor(
         raise
     except Exception as e:
         logger.error(f"Error getting doctor: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/", response_model=List[DoctorResponse])
-def list_doctors(session: Session = Depends(get_db_session)):
-    """Получить список всех врачей"""
-    try:
-        doctors = session.query(Doctor).all()
-        logger.info(f"Doctors found: {len(doctors)}")
-        return [DoctorResponse.model_validate(doctor) for doctor in doctors]
-    except Exception as e:
-        logger.error(f"Error getting doctors: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
@@ -200,7 +200,7 @@ def delete_doctor(
         session.delete(doctor)
         session.commit()
         logger.info(f"Doctor deleted: {doctor.email}")
-        return None
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except HTTPException:
         raise
     except Exception as e:

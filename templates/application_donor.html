@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявка на донацию</title>
+</head>
+<body>
+    <h1>Заявка на донацию</h1>
+    <form action="/application_donor" method="post">
+        <label for="place">Место</label>
+        <input type="text" id="place" name="place" required>
+        <label for="date">Дата</label>
+        <input type="date" id="date" name="date" required>
+        <label for="time">Время</label>
+        <input type="time" id="time" name="time" required>
+        <label for="status">Статус</label>
+            <input type="text" id="status" name="status" required>
+        <button type="submit">Отправить</button>
+    </form>
+</body>
+</html>

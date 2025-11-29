@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Вход для врачей{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Вход для врачей</h1>
+        <p class="page-subtitle">Авторизуйтесь для доступа к системе управления донорами.</p>
+    </div>
+</section>
+
+<section class="auth-section">
+    <div class="container auth-grid">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <a href="/doctors/login" class="auth-tab active">Войти</a>
+                <a href="/doctors/register" class="auth-tab">Регистрация</a>
+            </div>
+
+            <div class="auth-logo-container">
+                <img src="/static/images/logo_main.png" alt="DonorConnect" class="auth-logo">
+            </div>
+
+            <h2>Добро пожаловать!</h2>
+            <p>Введите email и пароль для входа в систему.</p>
+
+            {% if error %}
+            <div class="auth-alert error">{{ error }}</div>
+            {% endif %}
+
+            <form action="/doctors/login" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="doctor@example.com" {% if email %}value="{{ email }}"{% endif %} required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="submit-button">Войти</button>
+            </form>
+
+            <div class="auth-extra">
+                <p>Нет аккаунта? <a href="/doctors/register">Зарегистрируйтесь</a></p>
+            </div>
+        </div>
+
+        <div class="auth-info">
+            <h3>Система управления донорами</h3>
+            <p>Войдите в систему для доступа к функциям управления донорами крови.</p>
+            <ul class="auth-info-list">
+                <li><span class="auth-info-icon">👥</span>Управление базой данных доноров.</li>
+                <li><span class="auth-info-icon">📧</span>Отправка уведомлений донорам.</li>
+                <li><span class="auth-info-icon">📊</span>Просмотр статистики и отчетов.</li>
+                <li><span class="auth-info-icon">🔒</span>Безопасный доступ к данным.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

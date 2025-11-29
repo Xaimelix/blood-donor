@@ -95,7 +95,7 @@ SMS_API_KEY=ваш_api_ключ_из_p1sms
 База данных создастся автоматически при первом запуске приложения. Если нужно создать вручную:
 
 ```bash
-python -c "from data import db_session; db_session.global_init('donors.sqlite')"
+python -c "from data import db_session; db_session.global_init('database.sqlite')"
 ```
 
 ### 5. Запуск приложения
@@ -223,7 +223,7 @@ python scanner/scanner/src/barcode_scanner.py
 
 ### Расположение
 
-База данных SQLite хранится в файле `donors.sqlite` в корне проекта.
+База данных SQLite хранится в файле `database.sqlite` в корне проекта.
 
 ## 🔒 Безопасность
 

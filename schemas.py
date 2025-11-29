@@ -6,17 +6,15 @@ from pydantic import BaseModel, Field, EmailStr
 from data.user import Gender
 
 
-class DonorBase(BaseModel):
-    donor_code: str = Field(..., min_length=3, max_length=64)
-
-
-class DonorCreate(DonorBase):
+class DonorCreate(BaseModel):
     phone_number: str = Field(..., min_length=5, max_length=32)
     gender: Gender = Field(..., description="Пол: male, female, other")
     birth_date: date = Field(..., description="Дата рождения (YYYY-MM-DD)")
 
 
-class DonorResponse(DonorBase):
+class DonorResponse(BaseModel):
+    """Схема ответа для донора"""
+    id: int
     phone_number: str
     gender: str
     birth_date: date
@@ -37,7 +35,7 @@ class NotificationRequest(BaseModel):
 
 
 class NotificationResponse(BaseModel):
-    donor_code: str
+    donor_id: int
     phone_number: str
     transport_response: dict
 
@@ -105,5 +103,37 @@ class DoctorUpdate(BaseModel):
     specialization: Optional[str] = Field(None, min_length=1, max_length=128, description="Специализация врача")
     email: Optional[EmailStr] = Field(None, description="Email адрес врача (уникальный)")
     password: Optional[str] = Field(None, min_length=6, description="Новый пароль (минимум 6 символов)")
+
+
+class ApplicationCreate(BaseModel):
+    donor_id: int = Field(..., description="ID донора")
+    doctor_id: int = Field(..., description="ID врача")
+    status: str = Field(..., min_length=1, max_length=128, description="Статус заявки")
+    place: str = Field(..., min_length=1, max_length=128, description="Место проведения донации")
+    date: datetime = Field(..., description="Дата донации")
+    time: datetime = Field(..., description="Время донации")
+
+
+class ApplicationResponse(BaseModel):
+    id: int
+    donor_id: int
+    doctor_id: int
+    status: str
+    place: str
+    date: datetime
+    time: datetime
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ApplicationUpdate(BaseModel):
+    donor_id: Optional[int] = Field(None, description="ID донора")
+    doctor_id: Optional[int] = Field(None, description="ID врача")
+    status: Optional[str] = Field(None, min_length=1, max_length=128, description="Статус заявки")
+    place: Optional[str] = Field(None, min_length=1, max_length=128, description="Место проведения донации")
+    date: Optional[datetime] = Field(None, description="Дата донации")
+    time: Optional[datetime] = Field(None, description="Время донации")
 
 

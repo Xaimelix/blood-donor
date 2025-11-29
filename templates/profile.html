@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Профиль донора - {{ donor_code }}{% endblock %}
+{% block title %}Профиль донора - ID {{ donor_id }}{% endblock %}
 
 {% block content %}
 <section class="page-hero">
@@ -9,7 +9,7 @@
             <img src="/static/images/logo_main.png" alt="DonorConnect" class="page-hero-logo">
         </div>
         <h1 class="page-title">Профиль донора</h1>
-        <p class="page-subtitle">Код донора: {{ donor_code }}</p>
+        <p class="page-subtitle">ID: {{ donor_id }}</p>
     </div>
 </section>  
 
@@ -19,9 +19,23 @@
             <h2>Информация о доноре</h2>
             <div class="profile-info">
                 <div class="info-item">
-                    <span class="info-label">Код донора:</span>
-                    <span class="info-value">{{ donor_code }}</span>
+                    <span class="info-label">ID:</span>
+                    <span class="info-value">{{ donor_id }}</span>
                 </div>
+                {% if donor %}
+                <div class="info-item">
+                    <span class="info-label">Телефон:</span>
+                    <span class="info-value">{{ donor.phone_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Пол:</span>
+                    <span class="info-value">{{ donor.gender }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Дата рождения:</span>
+                    <span class="info-value">{{ donor.birth_date }}</span>
+                </div>
+                {% endif %}
                 <!-- Здесь можно добавить больше информации о доноре -->
             </div>
         </div>

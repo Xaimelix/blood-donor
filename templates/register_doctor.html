@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация врача{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Регистрация врача</h1>
+        <p class="page-subtitle">Создайте аккаунт для работы с системой управления донорами крови.</p>
+    </div>
+</section>
+
+<section class="auth-section">
+    <div class="container auth-grid">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <a href="/doctors/login" class="auth-tab">Войти</a>
+                <a href="/doctors/register" class="auth-tab active">Регистрация</a>
+            </div>
+
+            <div class="auth-logo-container">
+                <img src="/static/images/logo_main.png" alt="DonorConnect" class="auth-logo">
+            </div>
+
+            <h2>Регистрация врача</h2>
+            <p>Заполните форму для создания аккаунта. Все поля обязательны для заполнения.</p>
+
+            {% if error %}
+            <div class="auth-alert error">{{ error }}</div>
+            {% endif %}
+
+            <form action="/doctors/register" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="name">ФИО</label>
+                    <input type="text" id="name" name="name" placeholder="Иванов Иван Иванович" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="doctor@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone_number">Номер телефона</label>
+                    <input type="tel" id="phone_number" name="phone_number" placeholder="+7 999 000 00 00" required>
+                </div>
+                <div class="form-group">
+                    <label for="specialization">Специализация</label>
+                    <input type="text" id="specialization" name="specialization" placeholder="Терапевт, Хирург и т.д." required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" minlength="6" required>
+                    <small>Минимум 6 символов</small>
+                </div>
+                <button type="submit" class="submit-button">Зарегистрироваться</button>
+            </form>
+
+            <div class="auth-extra">
+                <p>Уже зарегистрированы? <a href="/doctors/login">Войдите</a></p>
+            </div>
+        </div>
+
+        <div class="auth-info">
+            <h3>Возможности для врачей</h3>
+            <p>После регистрации вы сможете:</p>
+            <ul class="auth-info-list">
+                <li><span class="auth-info-icon">👥</span>Просматривать список доноров и их данные.</li>
+                <li><span class="auth-info-icon">📝</span>Отправлять SMS-уведомления донорам.</li>
+                <li><span class="auth-info-icon">📊</span>Отслеживать статистику донаций.</li>
+                <li><span class="auth-info-icon">💬</span>Общаться с донорами через систему.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
