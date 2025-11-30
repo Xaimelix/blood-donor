@@ -10,10 +10,8 @@ class Application(SqlAlchemyBase):
     __tablename__ = "applications"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    donor_id: Mapped[int] = mapped_column(Integer, ForeignKey("donors.id"), nullable=False)
-    doctor_id: Mapped[int] = mapped_column(Integer, ForeignKey("doctors.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(128), nullable=False)
-    place: Mapped[str] = mapped_column(String(128), nullable=False)
+    place_id: Mapped[int] = mapped_column(Integer, ForeignKey("places.id"), nullable=False)
     date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     time: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)

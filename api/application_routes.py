@@ -4,8 +4,7 @@ from typing import List
 import logging
 
 from data.application import Application
-from data.donor import Donor
-from data.doctor import Doctor
+from data.places import Place
 from schemas import ApplicationCreate, ApplicationResponse, ApplicationUpdate
 from .dependencies import get_db_session
 
@@ -25,23 +24,13 @@ def _get_application_or_404(session: Session, application_id: int) -> Applicatio
     return application
 
 
-def _verify_donor_exists(session: Session, donor_id: int) -> None:
-    """Проверить, что донор существует"""
-    donor = session.query(Donor).filter(Donor.id == donor_id).one_or_none()
-    if donor is None:
+def _verify_place_exists(session: Session, place_id: int) -> None:
+    """Проверить, что место существует"""
+    place = session.query(Place).filter(Place.id == place_id).one_or_none()
+    if place is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Donor with id '{donor_id}' not found."
-        )
-
-
-def _verify_doctor_exists(session: Session, doctor_id: int) -> None:
-    """Проверить, что врач существует"""
-    doctor = session.query(Doctor).filter(Doctor.id == doctor_id).one_or_none()
-    if doctor is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Doctor with id '{doctor_id}' not found."
+            detail=f"Place with id '{place_id}' not found."
         )
 
 
@@ -52,17 +41,14 @@ def create_application(
 ):
     """Создать новую заявку на донорство"""
     try:
-        logger.info(f"Creating application for donor_id={payload.donor_id}, doctor_id={payload.doctor_id}")
+        logger.info(f"Creating application with place_id={payload.place_id}, status={payload.status}")
         
-        # Проверяем существование донора и врача
-        _verify_donor_exists(session, payload.donor_id)
-        _verify_doctor_exists(session, payload.doctor_id)
+        # Проверяем существование места
+        _verify_place_exists(session, payload.place_id)
         
         application = Application(
-            donor_id=payload.donor_id,
-            doctor_id=payload.doctor_id,
             status=payload.status,
-            place=payload.place,
+            place_id=payload.place_id,
             date=payload.date,
             time=payload.time
         )
@@ -92,6 +78,45 @@ def list_applications(session: Session = Depends(get_db_session)):
         return [ApplicationResponse.model_validate(app) for app in applications]
     except Exception as e:
         logger.error(f"Error getting applications: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@router.get("/place/{place_id}", response_model=List[ApplicationResponse])
+def get_applications_by_place(
+    place_id: int,
+    session: Session = Depends(get_db_session)
+):
+    """Получить все заявки для конкретного места"""
+    try:
+        _verify_place_exists(session, place_id)
+        applications = session.query(Application).filter(Application.place_id == place_id).all()
+        logger.info(f"Applications found for place_id={place_id}: {len(applications)}")
+        return [ApplicationResponse.model_validate(app) for app in applications]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting applications by place: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@router.get("/status/{status}", response_model=List[ApplicationResponse])
+def get_applications_by_status(
+    status: str,
+    session: Session = Depends(get_db_session)
+):
+    """Получить все заявки с определенным статусом"""
+    try:
+        applications = session.query(Application).filter(Application.status == status).all()
+        logger.info(f"Applications found with status '{status}': {len(applications)}")
+        return [ApplicationResponse.model_validate(app) for app in applications]
+    except Exception as e:
+        logger.error(f"Error getting applications by status: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
@@ -130,10 +155,8 @@ def update_application(
         
         # Проверяем, что хотя бы одно поле обновляется
         has_updates = any([
-            payload.donor_id is not None,
-            payload.doctor_id is not None,
             payload.status is not None,
-            payload.place is not None,
+            payload.place_id is not None,
             payload.date is not None,
             payload.time is not None
         ])
@@ -145,19 +168,12 @@ def update_application(
             )
         
         # Обновляем поля, если они предоставлены
-        if payload.donor_id is not None:
-            _verify_donor_exists(session, payload.donor_id)
-            application.donor_id = payload.donor_id
-        
-        if payload.doctor_id is not None:
-            _verify_doctor_exists(session, payload.doctor_id)
-            application.doctor_id = payload.doctor_id
-        
         if payload.status is not None:
             application.status = payload.status
         
-        if payload.place is not None:
-            application.place = payload.place
+        if payload.place_id is not None:
+            _verify_place_exists(session, payload.place_id)
+            application.place_id = payload.place_id
         
         if payload.date is not None:
             application.date = payload.date
@@ -202,47 +218,3 @@ def delete_application(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
         )
-
-
-@router.get("/donor/{donor_id}", response_model=List[ApplicationResponse])
-def get_applications_by_donor(
-    donor_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все заявки конкретного донора"""
-    try:
-        _verify_donor_exists(session, donor_id)
-        applications = session.query(Application).filter(Application.donor_id == donor_id).all()
-        logger.info(f"Applications found for donor_id={donor_id}: {len(applications)}")
-        return [ApplicationResponse.model_validate(app) for app in applications]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting applications by donor: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/doctor/{doctor_id}", response_model=List[ApplicationResponse])
-def get_applications_by_doctor(
-    doctor_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все заявки конкретного врача"""
-    try:
-        _verify_doctor_exists(session, doctor_id)
-        applications = session.query(Application).filter(Application.doctor_id == doctor_id).all()
-        logger.info(f"Applications found for doctor_id={doctor_id}: {len(applications)}")
-        return [ApplicationResponse.model_validate(app) for app in applications]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting applications by doctor: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-

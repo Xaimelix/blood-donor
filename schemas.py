@@ -106,20 +106,16 @@ class DoctorUpdate(BaseModel):
 
 
 class ApplicationCreate(BaseModel):
-    donor_id: int = Field(..., description="ID донора")
-    doctor_id: int = Field(..., description="ID врача")
     status: str = Field(..., min_length=1, max_length=128, description="Статус заявки")
-    place: str = Field(..., min_length=1, max_length=128, description="Место проведения донации")
+    place_id: int = Field(..., description="ID места проведения донации")
     date: datetime = Field(..., description="Дата донации")
     time: datetime = Field(..., description="Время донации")
 
 
 class ApplicationResponse(BaseModel):
     id: int
-    donor_id: int
-    doctor_id: int
     status: str
-    place: str
+    place_id: int
     date: datetime
     time: datetime
     created_at: datetime
@@ -129,11 +125,27 @@ class ApplicationResponse(BaseModel):
 
 
 class ApplicationUpdate(BaseModel):
-    donor_id: Optional[int] = Field(None, description="ID донора")
-    doctor_id: Optional[int] = Field(None, description="ID врача")
     status: Optional[str] = Field(None, min_length=1, max_length=128, description="Статус заявки")
-    place: Optional[str] = Field(None, min_length=1, max_length=128, description="Место проведения донации")
+    place_id: Optional[int] = Field(None, description="ID места проведения донации")
     date: Optional[datetime] = Field(None, description="Дата донации")
     time: Optional[datetime] = Field(None, description="Время донации")
+
+
+class TelegramBridgeCreate(BaseModel):
+    telegram_id: int = Field(..., description="Telegram ID пользователя")
+    donor_id: Optional[int] = Field(None, description="ID донора (опционально)")
+
+
+class TelegramBridgeResponse(BaseModel):
+    telegram_id: int
+    donor_id: Optional[int]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TelegramBridgeUpdate(BaseModel):
+    donor_id: Optional[int] = Field(None, description="ID донора (опционально)")
 
 
