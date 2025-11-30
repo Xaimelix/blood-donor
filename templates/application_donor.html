@@ -51,8 +51,15 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="place">Место проведения донации</label>
-                    <input type="text" id="place" name="place" placeholder="Например: Поликлиника №1, г. Москва" required>
+                    <label for="place_id">Место проведения донации</label>
+                    <select id="place_id" name="place_id" required>
+                        <option value="" disabled selected>Выберите место</option>
+                        {% if places %}
+                            {% for place in places %}
+                                <option value="{{ place.id }}">{{ place.name }} - {{ place.address }}, {{ place.city }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="date">Дата донации</label>

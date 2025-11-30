@@ -7,6 +7,8 @@ from .web_routes import router as web_router
 from .doctors_routes import router as doctors_router
 from .application_routes import router as applications_router
 from .telegram_routes import router as telegram_router
+from .places import router as places_router
+from .places_to_doctors import router as places_to_doctors_router
 from data import db_session
 
 
@@ -42,4 +44,6 @@ app.include_router(web_router, tags=["web"])
 app.include_router(doctors_router, prefix="/doctors", tags=["doctors"])
 app.include_router(applications_router, prefix="/applications", tags=["applications"])
 app.include_router(telegram_router, prefix="/telegram", tags=["telegram"])
+app.include_router(places_router, prefix="/places", tags=["places"])
+app.include_router(places_to_doctors_router, prefix="/places-to-doctors", tags=["places-to-doctors"])
 

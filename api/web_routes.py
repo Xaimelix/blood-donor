@@ -12,6 +12,7 @@ from data.donor import Donor
 from data.doctor import Doctor
 from data.support_request import SupportRequest
 from data.application import Application
+from data.places import Place
 from .dependencies import get_db_session, set_auth_cookie, get_current_user_from_cookie
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -498,8 +499,9 @@ def application_donor_get(
     """Страница заявки на донацию"""
     current_user = get_current_user(request, session)
     try:
-        # Получаем список всех врачей для выбора
+        # Получаем список всех врачей и мест для выбора
         doctors_list = session.query(Doctor).all()
+        places_list = session.query(Place).all()
         
         return templates.TemplateResponse(
             "application_donor.html",
@@ -508,6 +510,7 @@ def application_donor_get(
                 "active_page": "application_donor",
                 "donor_id": donor_id,
                 "doctors": doctors_list,
+                "places": places_list,
                 "current_user": current_user
             }
         )
@@ -519,6 +522,7 @@ def application_donor_get(
                 "active_page": "application_donor",
                 "donor_id": donor_id,
                 "doctors": [],
+                "places": [],
                 "error": f"Ошибка при загрузке данных: {str(e)}",
                 "current_user": current_user
             }
@@ -530,7 +534,7 @@ def application_donor_post(
     request: Request,
     donor_id: int = Form(...),
     doctor_id: int = Form(...),
-    place: str = Form(...),
+    place_id: int = Form(...),
     date_str: str = Form(...),
     time_str: str = Form(...),
     status: str = Form(...),
@@ -543,6 +547,7 @@ def application_donor_post(
         donor = session.query(Donor).filter(Donor.id == donor_id).one_or_none()
         if not donor:
             doctors_list = session.query(Doctor).all()
+            places_list = session.query(Place).all()
             return templates.TemplateResponse(
                 "application_donor.html",
                 {
@@ -550,6 +555,7 @@ def application_donor_post(
                     "active_page": "application_donor",
                     "donor_id": donor_id,
                     "doctors": doctors_list,
+                    "places": places_list,
                     "error": f"Донор с ID {donor_id} не найден",
                     "current_user": current_user
                 },
@@ -559,6 +565,7 @@ def application_donor_post(
         doctor = session.query(Doctor).filter(Doctor.id == doctor_id).one_or_none()
         if not doctor:
             doctors_list = session.query(Doctor).all()
+            places_list = session.query(Place).all()
             return templates.TemplateResponse(
                 "application_donor.html",
                 {
@@ -566,7 +573,27 @@ def application_donor_post(
                     "active_page": "application_donor",
                     "donor_id": donor_id,
                     "doctors": doctors_list,
+                    "places": places_list,
                     "error": f"Врач с ID {doctor_id} не найден",
+                    "current_user": current_user
+                },
+                status_code=http_status.HTTP_404_NOT_FOUND
+            )
+        
+        # Проверяем существование места
+        place = session.query(Place).filter(Place.id == place_id).one_or_none()
+        if not place:
+            doctors_list = session.query(Doctor).all()
+            places_list = session.query(Place).all()
+            return templates.TemplateResponse(
+                "application_donor.html",
+                {
+                    "request": request,
+                    "active_page": "application_donor",
+                    "donor_id": donor_id,
+                    "doctors": doctors_list,
+                    "places": places_list,
+                    "error": f"Место с ID {place_id} не найдено",
                     "current_user": current_user
                 },
                 status_code=http_status.HTTP_404_NOT_FOUND
@@ -584,6 +611,7 @@ def application_donor_post(
             
         except ValueError as e:
             doctors_list = session.query(Doctor).all()
+            places_list = session.query(Place).all()
             return templates.TemplateResponse(
                 "application_donor.html",
                 {
@@ -591,18 +619,17 @@ def application_donor_post(
                     "active_page": "application_donor",
                     "donor_id": donor_id,
                     "doctors": doctors_list,
+                    "places": places_list,
                     "error": f"Ошибка формата даты или времени: {str(e)}",
                     "current_user": current_user
                 },
                 status_code=http_status.HTTP_400_BAD_REQUEST
             )
         
-        # Создаем заявку
+        # Создаем заявку (только с полями, которые есть в модели Application)
         application = Application(
-            donor_id=donor_id,
-            doctor_id=doctor_id,
             status=status,
-            place=place,
+            place_id=place_id,
             date=date_datetime,
             time=time_datetime
         )
@@ -612,6 +639,7 @@ def application_donor_post(
         session.refresh(application)
         
         doctors_list = session.query(Doctor).all()
+        places_list = session.query(Place).all()
         return templates.TemplateResponse(
             "application_donor.html",
             {
@@ -619,6 +647,7 @@ def application_donor_post(
                 "active_page": "application_donor",
                 "donor_id": donor_id,
                 "doctors": doctors_list,
+                "places": places_list,
                 "success": f"Заявка успешно создана! Номер заявки: {application.id}",
                 "current_user": current_user
             }
@@ -626,6 +655,7 @@ def application_donor_post(
     except Exception as e:
         session.rollback()
         doctors_list = session.query(Doctor).all()
+        places_list = session.query(Place).all()
         return templates.TemplateResponse(
             "application_donor.html",
             {
@@ -633,6 +663,7 @@ def application_donor_post(
                 "active_page": "application_donor",
                 "donor_id": donor_id if 'donor_id' in locals() else None,
                 "doctors": doctors_list,
+                "places": places_list,
                 "error": f"Ошибка при создании заявки: {str(e)}",
                 "current_user": current_user
             },

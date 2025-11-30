@@ -152,17 +152,14 @@ def update_telegram_bridge(
     try:
         bridge = _get_telegram_bridge_or_404(session, telegram_id)
         
-        # Проверяем, что хотя бы одно поле обновляется
-        if payload.donor_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No fields provided for update."
-            )
-        
-        # Проверяем существование донора, если указан
+        # Обновляем donor_id: если не None - проверяем существование и устанавливаем,
+        # если None - отвязываем донора (устанавливаем в None)
         if payload.donor_id is not None:
             _verify_donor_exists(session, payload.donor_id)
             bridge.donor_id = payload.donor_id
+        else:
+            # Разрешаем установку None для отвязки донора
+            bridge.donor_id = None
         
         session.commit()
         session.refresh(bridge)

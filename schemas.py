@@ -149,3 +149,39 @@ class TelegramBridgeUpdate(BaseModel):
     donor_id: Optional[int] = Field(None, description="ID донора (опционально)")
 
 
+class PlaceCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128, description="Название места донации")
+    address: str = Field(..., min_length=1, max_length=128, description="Адрес места донации")
+    city: str = Field(..., min_length=1, max_length=128, description="Город")
+
+
+class PlaceResponse(BaseModel):
+    id: int
+    name: str
+    address: str
+    city: str
+
+    class Config:
+        from_attributes = True
+
+
+class PlaceUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=128, description="Название места донации")
+    address: Optional[str] = Field(None, min_length=1, max_length=128, description="Адрес места донации")
+    city: Optional[str] = Field(None, min_length=1, max_length=128, description="Город")
+
+
+class PlacesToDoctorsCreate(BaseModel):
+    place_id: int = Field(..., description="ID места донации")
+    doctor_id: int = Field(..., description="ID врача")
+
+
+class PlacesToDoctorsResponse(BaseModel):
+    place_id: int
+    doctor_id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
