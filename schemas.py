@@ -83,6 +83,7 @@ class DoctorCreate(BaseModel):
     phone_number: str = Field(..., min_length=5, max_length=32, description="Номер телефона")
     specialization: str = Field(..., min_length=1, max_length=128, description="Специализация врача")
     password: str = Field(..., min_length=6, description="Пароль для аутентификации (минимум 6 символов)")
+    place_id: int = Field(..., description="ID места донации (больницы), к которому привязан врач")
 
 
 class DoctorResponse(BaseModel):
@@ -91,6 +92,7 @@ class DoctorResponse(BaseModel):
     email: str
     phone_number: str
     specialization: str
+    place_id: int
     created_at: datetime
 
     class Config:
@@ -103,6 +105,7 @@ class DoctorUpdate(BaseModel):
     specialization: Optional[str] = Field(None, min_length=1, max_length=128, description="Специализация врача")
     email: Optional[EmailStr] = Field(None, description="Email адрес врача (уникальный)")
     password: Optional[str] = Field(None, min_length=6, description="Новый пароль (минимум 6 символов)")
+    place_id: Optional[int] = Field(None, description="ID места донации (больницы), к которому привязан врач")
 
 
 class ApplicationCreate(BaseModel):
@@ -169,19 +172,5 @@ class PlaceUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=128, description="Название места донации")
     address: Optional[str] = Field(None, min_length=1, max_length=128, description="Адрес места донации")
     city: Optional[str] = Field(None, min_length=1, max_length=128, description="Город")
-
-
-class PlacesToDoctorsCreate(BaseModel):
-    place_id: int = Field(..., description="ID места донации")
-    doctor_id: int = Field(..., description="ID врача")
-
-
-class PlacesToDoctorsResponse(BaseModel):
-    place_id: int
-    doctor_id: int
-    created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 

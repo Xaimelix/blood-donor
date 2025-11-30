@@ -34,6 +34,8 @@ def global_init(db_file):
 
         SqlAlchemyBase.metadata.create_all(engine)
         logger.info("База данных успешно инициализирована, таблицы созданы")
+    except RuntimeError:
+        raise
     except Exception as e:
         logger.error(f"Ошибка при инициализации базы данных: {str(e)}", exc_info=True)
         raise

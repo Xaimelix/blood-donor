@@ -4,6 +4,7 @@ from typing import List
 import logging
 
 from data.doctor import Doctor
+from data.places import Place
 from schemas import DoctorCreate, DoctorResponse, DoctorUpdate
 from .dependencies import get_db_session
 
@@ -23,6 +24,16 @@ def _get_doctor_or_404(session: Session, doctor_id: int) -> Doctor:
     return doctor
 
 
+def _verify_place_exists(session: Session, place_id: int) -> None:
+    """Проверить, что место существует"""
+    place = session.query(Place).filter(Place.id == place_id).one_or_none()
+    if place is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Place with id '{place_id}' not found."
+        )
+
+
 @router.post("/", response_model=DoctorResponse, status_code=status.HTTP_201_CREATED)
 def create_doctor(
     payload: DoctorCreate,
@@ -31,6 +42,9 @@ def create_doctor(
     """Зарегистрировать нового врача"""
     try:
         logger.info(f"Creating doctor: {payload.email}")
+        
+        # Проверяем существование места
+        _verify_place_exists(session, payload.place_id)
         
         # Проверяем, не существует ли уже врач с таким email
         existing_doctor_by_email = session.query(Doctor).filter(
@@ -59,7 +73,8 @@ def create_doctor(
             name=payload.name,
             email=payload.email,
             phone_number=payload.phone_number,
-            specialization=payload.specialization
+            specialization=payload.specialization,
+            place_id=payload.place_id
         )
         doctor.set_password(payload.password)
         
@@ -88,6 +103,29 @@ def list_doctors(session: Session = Depends(get_db_session)):
         return [DoctorResponse.model_validate(doctor) for doctor in doctors]
     except Exception as e:
         logger.error(f"Error getting doctors: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@router.get("/place/{place_id}", response_model=List[DoctorResponse])
+def get_doctors_by_place(
+    place_id: int,
+    session: Session = Depends(get_db_session)
+):
+    """Получить всех врачей для конкретного места донации"""
+    try:
+        _verify_place_exists(session, place_id)
+        doctors = session.query(Doctor).filter(
+            Doctor.place_id == place_id
+        ).all()
+        logger.info(f"Doctors found for place_id={place_id}: {len(doctors)}")
+        return [DoctorResponse.model_validate(doctor) for doctor in doctors]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting doctors by place: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
@@ -130,7 +168,8 @@ def update_doctor(
             payload.phone_number is not None,
             payload.specialization is not None,
             payload.email is not None,
-            payload.password is not None
+            payload.password is not None,
+            payload.place_id is not None
         ])
         
         if not has_updates:
@@ -172,6 +211,10 @@ def update_doctor(
             doctor.specialization = payload.specialization
         if payload.password is not None:
             doctor.set_password(payload.password)
+        if payload.place_id is not None:
+            # Проверяем существование места перед обновлением
+            _verify_place_exists(session, payload.place_id)
+            doctor.place_id = payload.place_id
         
         session.commit()
         session.refresh(doctor)
