@@ -26,8 +26,8 @@ async def lifespan(app_instance: FastAPI):
 
 
 app = FastAPI(
-    title="SMS-Спаситель",
-    description="Цифровая платформа для управления донорами крови",
+    title="DonorConnect",
+    description="Digital platform for managing donors and blood donations",
     version="0.1.0",
     lifespan=lifespan
 )
