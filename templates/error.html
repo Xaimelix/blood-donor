@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Ошибка {{ error_code }} - DonorConnect{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-hero-logo-container">
+            <img src="/static/images/logo_main.png" alt="DonorConnect" class="page-hero-logo">
+        </div>
+        <h1 class="page-title">Ошибка {{ error_code }}</h1>
+        <p class="page-subtitle">Произошла ошибка при обработке вашего запроса</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="container">
+        <div class="auth-card" style="max-width: 600px; margin: 0 auto;">
+            <div class="auth-logo-container">
+                <img src="/static/images/logo_main.png" alt="DonorConnect" class="auth-logo">
+            </div>
+
+            <h2>Ошибка {{ error_code }}</h2>
+            
+            <div class="auth-alert error" style="margin-bottom: 30px;">
+                <p style="font-size: 16px; margin: 0;">{{ error_message }}</p>
+            </div>
+
+            {% if error_code == 403 %}
+            <div style="background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+                <p style="margin: 0; color: #856404;">
+                    <strong>Возможные причины:</strong>
+                </p>
+                <ul style="margin: 10px 0 0 20px; color: #856404;">
+                    <li>Истек срок действия страницы (сессия устарела)</li>
+                    <li>Отсутствует или неверный CSRF токен</li>
+                    <li>Попытка выполнить небезопасный запрос</li>
+                </ul>
+                <p style="margin: 15px 0 0 0; color: #856404;">
+                    <strong>Что делать:</strong> Обновите страницу и попробуйте снова. Если проблема сохраняется, вернитесь на главную страницу.
+                </p>
+            </div>
+            {% elif error_code == 404 %}
+            <div style="background-color: #d1ecf1; border: 1px solid #bee5eb; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+                <p style="margin: 0; color: #0c5460;">
+                    Запрашиваемая страница не найдена. Проверьте правильность адреса или вернитесь на главную страницу.
+                </p>
+            </div>
+            {% elif error_code == 500 %}
+            <div style="background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+                <p style="margin: 0; color: #721c24;">
+                    Произошла внутренняя ошибка сервера. Пожалуйста, попробуйте позже или свяжитесь с поддержкой.
+                </p>
+            </div>
+            {% endif %}
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="/" class="submit-button" style="display: inline-block; text-decoration: none; margin-right: 10px;">На главную</a>
+                <a href="javascript:history.back()" class="submit-button" style="display: inline-block; text-decoration: none; background-color: #6c757d;">Назад</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

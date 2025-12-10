@@ -60,24 +60,67 @@ class LoggingMiddleware(BaseHTTPMiddleware):
 
 
 class CSRFMiddleware(BaseHTTPMiddleware):
+    """Middleware для защиты от CSRF атак."""
+    
     async def dispatch(self, request: Request, call_next):
+        # Пропускаем безопасные методы
         if request.method in ("GET", "HEAD", "OPTIONS"):
             return await call_next(request)
 
+        client_ip = request.client.host if request.client else "unknown"
+        url_path = request.url.path
+        
+        # Пытаемся получить токен из заголовка
         token = request.headers.get("X-CSRF-Token")
-        body = None
+        token_source = "header"
+        
+        # Если токена нет в заголовке, ищем в теле запроса
         if not token:
-            body = await request.body()
-            request._body = body
-            if request.headers.get("content-type", "").startswith("application/x-www-form-urlencoded"):
-                form_data = parse_qs(body.decode())
-                token = form_data.get("csrf_token", [None])[0]
-            else:
-                form = await request.form()
-                request._form = form
-                token = form.get("csrf_token")
+            try:
+                body = await request.body()
+                request._body = body
+                content_type = request.headers.get("content-type", "")
+                
+                if content_type.startswith("application/x-www-form-urlencoded"):
+                    form_data = parse_qs(body.decode())
+                    token = form_data.get("csrf_token", [None])[0]
+                    token_source = "form-urlencoded"
+                else:
+                    form = await request.form()
+                    request._form = form
+                    token = form.get("csrf_token")
+                    token_source = "form-data"
+            except Exception as e:
+                logger.warning(
+                    f"Ошибка при извлечении CSRF токена из тела запроса "
+                    f"{request.method} {url_path} от {client_ip}: {str(e)}"
+                )
+                token = None
+                token_source = "error"
 
-        validate_csrf(request, token)
+        # Валидация CSRF токена
+        try:
+            validate_csrf(request, token)
+        except HTTPException as e:
+            # Логируем CSRF ошибку с деталями
+            logger.warning(
+                f"CSRF защита: неверный токен для {request.method} {url_path} "
+                f"от {client_ip}. Источник токена: {token_source}, "
+                f"Токен присутствует: {token is not None}"
+            )
+            raise
+        except Exception as e:
+            # Логируем неожиданные ошибки при валидации
+            logger.error(
+                f"Неожиданная ошибка при валидации CSRF токена "
+                f"для {request.method} {url_path} от {client_ip}: {str(e)}",
+                exc_info=True
+            )
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Ошибка при проверке безопасности запроса"
+            )
+
         return await call_next(request)
 
 

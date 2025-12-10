@@ -3,11 +3,14 @@ from fastapi import Request, Response
 from sqlalchemy.orm import Session
 import secrets
 import time
+import logging
 
 from data import db_session
 from data.donor import Donor
 from data.doctor import Doctor
 from services.messaging import SMSMessageService
+
+logger = logging.getLogger(__name__)
 
 
 def get_db_session() -> Generator[Session, None, None]:
@@ -97,9 +100,61 @@ def get_or_create_csrf_token(request: Request) -> str:
 
 
 def validate_csrf(request: Request, provided_token: Optional[str]) -> None:
-    """Проверить совпадение CSRF-токена, иначе выбросить 403."""
+    """
+    Проверить совпадение CSRF-токена, иначе выбросить 403.
+    
+    Args:
+        request: Request объект для доступа к сессии
+        provided_token: CSRF токен, предоставленный клиентом
+        
+    Raises:
+        HTTPException: 403 если токен отсутствует или не совпадает
+    """
     from fastapi import HTTPException, status
 
+    client_ip = request.client.host if request.client else "unknown"
+    url_path = request.url.path
+    method = request.method
+    
     session_token = request.session.get("csrf_token")
-    if not session_token or not provided_token or session_token != provided_token:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "CSRF token mismatch")
+    
+    # Детальная проверка и логирование
+    if not session_token:
+        logger.warning(
+            f"CSRF валидация: отсутствует токен в сессии для "
+            f"{method} {url_path} от {client_ip}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF токен отсутствует в сессии. Возможно, сессия истекла. Обновите страницу и попробуйте снова."
+        )
+    
+    if not provided_token:
+        logger.warning(
+            f"CSRF валидация: токен не предоставлен клиентом для "
+            f"{method} {url_path} от {client_ip}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF токен не предоставлен. Убедитесь, что форма содержит скрытое поле csrf_token."
+        )
+    
+    if session_token != provided_token:
+        # Логируем только первые несколько символов токенов для безопасности
+        session_token_preview = session_token[:8] + "..." if len(session_token) > 8 else session_token[:8]
+        provided_token_preview = provided_token[:8] + "..." if provided_token and len(provided_token) > 8 else (provided_token[:8] if provided_token else "None")
+        
+        logger.warning(
+            f"CSRF валидация: токены не совпадают для "
+            f"{method} {url_path} от {client_ip}. "
+            f"Сессия: {session_token_preview}, Предоставлен: {provided_token_preview}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF токен не совпадает. Возможно, страница устарела. Обновите страницу и попробуйте снова."
+        )
+    
+    # Успешная валидация (логируем только на уровне DEBUG)
+    logger.debug(
+        f"CSRF валидация успешна для {method} {url_path} от {client_ip}"
+    )
