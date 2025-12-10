@@ -57,6 +57,7 @@ class DoctorCreate(BaseModel):
     email: EmailStr = Field(..., description="Email адрес врача (уникальный)")
     phone_number: str = Field(..., min_length=5, max_length=32, description="Номер телефона")
     specialization: str = Field(..., min_length=1, max_length=128, description="Специализация врача")
+    place_id: int = Field(..., description="ID места донации (больницы), к которому привязан врач")
     password: str = Field(..., min_length=6, description="Пароль для аутентификации (минимум 6 символов)")
 
 
@@ -66,6 +67,7 @@ class DoctorResponse(BaseModel):
     email: str
     phone_number: str
     specialization: str
+    place_id: int
     created_at: datetime
 
     class Config:
@@ -77,6 +79,7 @@ class DoctorUpdate(BaseModel):
     phone_number: Optional[str] = Field(None, min_length=5, max_length=32, description="Номер телефона")
     specialization: Optional[str] = Field(None, min_length=1, max_length=128, description="Специализация врача")
     email: Optional[EmailStr] = Field(None, description="Email адрес врача (уникальный)")
+    place_id: Optional[int] = Field(None, description="ID места донации (больницы), к которому привязан врач")
     password: Optional[str] = Field(None, min_length=6, description="Новый пароль (минимум 6 символов)")
 
 

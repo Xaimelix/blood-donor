@@ -109,29 +109,6 @@ def list_doctors(session: Session = Depends(get_db_session)):
         )
 
 
-@router.get("/place/{place_id}", response_model=List[DoctorResponse])
-def get_doctors_by_place(
-    place_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить всех врачей для конкретного места донации"""
-    try:
-        _verify_place_exists(session, place_id)
-        doctors = session.query(Doctor).filter(
-            Doctor.place_id == place_id
-        ).all()
-        logger.info(f"Doctors found for place_id={place_id}: {len(doctors)}")
-        return [DoctorResponse.model_validate(doctor) for doctor in doctors]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting doctors by place: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
 @router.get("/{doctor_id}", response_model=DoctorResponse)
 def get_doctor(
     doctor_id: int,
@@ -209,12 +186,12 @@ def update_doctor(
             doctor.email = payload.email
         if payload.specialization is not None:
             doctor.specialization = payload.specialization
-        if payload.password is not None:
-            doctor.set_password(payload.password)
         if payload.place_id is not None:
             # Проверяем существование места перед обновлением
             _verify_place_exists(session, payload.place_id)
             doctor.place_id = payload.place_id
+        if payload.password is not None:
+            doctor.set_password(payload.password)
         
         session.commit()
         session.refresh(doctor)

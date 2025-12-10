@@ -41,14 +41,14 @@ def create_application(
 ):
     """Создать новую заявку на донорство"""
     try:
-        logger.info(f"Creating application with place_id={payload.place_id}, status={payload.status}")
+        logger.info(f"Creating application for place_id={payload.place_id}")
         
         # Проверяем существование места
         _verify_place_exists(session, payload.place_id)
         
         application = Application(
-            status=payload.status,
             place_id=payload.place_id,
+            status=payload.status,
             date=payload.date,
             time=payload.time
         )
@@ -78,45 +78,6 @@ def list_applications(session: Session = Depends(get_db_session)):
         return [ApplicationResponse.model_validate(app) for app in applications]
     except Exception as e:
         logger.error(f"Error getting applications: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/place/{place_id}", response_model=List[ApplicationResponse])
-def get_applications_by_place(
-    place_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все заявки для конкретного места"""
-    try:
-        _verify_place_exists(session, place_id)
-        applications = session.query(Application).filter(Application.place_id == place_id).all()
-        logger.info(f"Applications found for place_id={place_id}: {len(applications)}")
-        return [ApplicationResponse.model_validate(app) for app in applications]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting applications by place: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/status/{status}", response_model=List[ApplicationResponse])
-def get_applications_by_status(
-    status: str,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все заявки с определенным статусом"""
-    try:
-        applications = session.query(Application).filter(Application.status == status).all()
-        logger.info(f"Applications found with status '{status}': {len(applications)}")
-        return [ApplicationResponse.model_validate(app) for app in applications]
-    except Exception as e:
-        logger.error(f"Error getting applications by status: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
@@ -155,8 +116,8 @@ def update_application(
         
         # Проверяем, что хотя бы одно поле обновляется
         has_updates = any([
-            payload.status is not None,
             payload.place_id is not None,
+            payload.status is not None,
             payload.date is not None,
             payload.time is not None
         ])
@@ -168,12 +129,12 @@ def update_application(
             )
         
         # Обновляем поля, если они предоставлены
-        if payload.status is not None:
-            application.status = payload.status
-        
         if payload.place_id is not None:
             _verify_place_exists(session, payload.place_id)
             application.place_id = payload.place_id
+        
+        if payload.status is not None:
+            application.status = payload.status
         
         if payload.date is not None:
             application.date = payload.date
@@ -218,3 +179,26 @@ def delete_application(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
         )
+
+
+@router.get("/place/{place_id}", response_model=List[ApplicationResponse])
+def get_applications_by_place(
+    place_id: int,
+    session: Session = Depends(get_db_session)
+):
+    """Получить все заявки для конкретного места"""
+    try:
+        _verify_place_exists(session, place_id)
+        applications = session.query(Application).filter(Application.place_id == place_id).all()
+        logger.info(f"Applications found for place_id={place_id}: {len(applications)}")
+        return [ApplicationResponse.model_validate(app) for app in applications]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting applications by place: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+

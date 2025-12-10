@@ -6,7 +6,7 @@ from .db_session import SqlAlchemyBase
 
 
 class Application(SqlAlchemyBase):
-    """Заявка на донорство"""
+    """Заявка на донорство, создается врачом - слоты для доноров"""
     __tablename__ = "applications"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

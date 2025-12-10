@@ -350,11 +350,26 @@ def doctor_register_post(
     email: str = Form(...),
     phone_number: str = Form(...),
     specialization: str = Form(...),
+    place_id: int = Form(...),
     password: str = Form(...),
     session: Session = Depends(get_db_session)
 ):
     """Обработка формы регистрации врача"""
     try:
+        # Проверяем существование места
+        place = session.query(Place).filter(Place.id == place_id).one_or_none()
+        if not place:
+            return templates.TemplateResponse(
+                "register_doctor.html",
+                {
+                    "request": request,
+                    "active_page": "doctors_register",
+                    "current_user": None,
+                    "error": f"Место с ID {place_id} не найдено"
+                },
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
         # Проверяем, не существует ли уже врач с таким email или телефоном
         existing_doctor = session.query(Doctor).filter(
             (Doctor.email == email) | (Doctor.phone_number == phone_number)
@@ -377,7 +392,8 @@ def doctor_register_post(
             name=name,
             email=email,
             phone_number=phone_number,
-            specialization=specialization
+            specialization=specialization,
+            place_id=place_id
         )
         doctor.set_password(password)
         session.add(doctor)

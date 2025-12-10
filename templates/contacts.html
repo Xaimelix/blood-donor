@@ -67,6 +67,7 @@
             {% endif %}
         {% endif %}
         <form class="contact-form" method="POST" action="/contacts">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <div class="form-group">
                 <label for="name">Ваше имя</label>
                 <input type="text" id="name" name="name" required>

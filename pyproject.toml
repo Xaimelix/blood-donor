@@ -15,4 +15,5 @@ dependencies = [
     "pydantic[email]>=2.12.5",
     "python-multipart>=0.0.20",
     "logging>=0.4.9.6",
+    "itsdangerous>=2.2.0",
 ]
