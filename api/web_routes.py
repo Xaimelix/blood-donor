@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from datetime import date, datetime
 from typing import Optional
 import logging
-import logging
 
 from data.donor import Donor
 from data.doctor import Doctor
@@ -69,12 +68,6 @@ def contacts_get(request: Request):
             "current_user": None
         }
     )
-
-
-@router.get("/application_donor", response_class=HTMLResponse)
-def application_donor_get(request: Request):
-    """Страница заявки на донацию"""
-    return templates.TemplateResponse("application_donor.html", {"request": request, "active_page": "application_donor", "current_user": None})
 
 
 @router.post("/contacts", response_class=HTMLResponse)
@@ -504,7 +497,7 @@ def application_donor_post(
     place_id: int = Form(...),
     date: str = Form(...),
     time: str = Form(...),
-    status: str = Form(...),
+    application_status: str = Form(..., alias="status"),
     session: Session = Depends(get_db_session)
 ):
     """Обработка формы заявки на донацию"""
@@ -555,7 +548,7 @@ def application_donor_post(
         # Создаем заявку
         application = Application(
             place_id=place_id,
-            status=status,
+            status=application_status,
             date=date_datetime,
             time=time_datetime
         )
