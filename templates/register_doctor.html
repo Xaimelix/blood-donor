@@ -30,6 +30,7 @@
             {% endif %}
 
             <form action="/doctors/register" method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="form-group">
                     <label for="name">ФИО</label>
                     <input type="text" id="name" name="name" placeholder="Иванов Иван Иванович" required>
@@ -45,6 +46,17 @@
                 <div class="form-group">
                     <label for="specialization">Специализация</label>
                     <input type="text" id="specialization" name="specialization" placeholder="Терапевт, Хирург и т.д." required>
+                </div>
+                <div class="form-group">
+                    <label for="place_id">Место работы</label>
+                    <select id="place_id" name="place_id" required>
+                        <option value="" disabled selected>Выберите место работы</option>
+                        {% if places %}
+                            {% for place in places %}
+                                <option value="{{ place.id }}">{{ place.name }} - {{ place.address }}, {{ place.city }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="password">Пароль</label>

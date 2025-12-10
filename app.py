@@ -69,6 +69,20 @@ class CSRFMiddleware(BaseHTTPMiddleware):
 
         client_ip = request.client.host if request.client else "unknown"
         url_path = request.url.path
+        content_type = request.headers.get("content-type", "")
+        
+        # Пропускаем API-запросы (JSON запросы не требуют CSRF защиты)
+        # API-запросы обычно имеют Content-Type: application/json
+        if "application/json" in content_type:
+            logger.debug(
+                f"CSRF защита: пропущен API-запрос {request.method} {url_path} "
+                f"от {client_ip} (Content-Type: {content_type})"
+            )
+            return await call_next(request)
+        
+        # Пропускаем запросы к статическим файлам
+        if url_path.startswith("/static/"):
+            return await call_next(request)
         
         # Пытаемся получить токен из заголовка
         token = request.headers.get("X-CSRF-Token")
@@ -79,17 +93,20 @@ class CSRFMiddleware(BaseHTTPMiddleware):
             try:
                 body = await request.body()
                 request._body = body
-                content_type = request.headers.get("content-type", "")
                 
                 if content_type.startswith("application/x-www-form-urlencoded"):
                     form_data = parse_qs(body.decode())
                     token = form_data.get("csrf_token", [None])[0]
                     token_source = "form-urlencoded"
-                else:
+                elif "multipart/form-data" in content_type:
                     form = await request.form()
                     request._form = form
                     token = form.get("csrf_token")
                     token_source = "form-data"
+                else:
+                    # Для других типов контента токен не ожидается
+                    token = None
+                    token_source = "none"
             except Exception as e:
                 logger.warning(
                     f"Ошибка при извлечении CSRF токена из тела запроса "

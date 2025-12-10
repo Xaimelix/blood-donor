@@ -15,5 +15,5 @@ class Place(SqlAlchemyBase):
     address: Mapped[str] = mapped_column(String(128), nullable=False)
     city: Mapped[str] = mapped_column(String(128), nullable=False)
     
-    # Relationship для доступа к врачам этого места
-    doctors: Mapped[List["Doctor"]] = relationship("Doctor", back_populates="place")
+    # Relationship для доступа к врачам этого места (односторонний)
+    doctors: Mapped[List["Doctor"]] = relationship("Doctor")
