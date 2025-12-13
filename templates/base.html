@@ -20,14 +20,24 @@
                     </div>
                 </div>
                 <nav class="header-nav">
+                    {% if current_user and current_user.role == 'donor' %}
+                        <a href="/application_donor" class="nav-link {% if active_page == 'application_donor' %}active{% endif %}">Записаться на донорство</a>
+                        <a href="/recovery" class="nav-link {% if active_page == 'recovery' %}active{% endif %}">Восстановление</a>
+                    {% endif %}
                     <a href="/" class="nav-link {% if active_page == 'index' %}active{% endif %}">О Проекте</a>
                     <a href="/doctors" class="nav-link {% if active_page == 'doctors' %}active{% endif %}">Врачам</a>
-                    <a href="/recovery" class="nav-link {% if active_page == 'recovery' %}active{% endif %}">Восстановление</a>
+                    {% if current_user and current_user.role == 'doctor' %}
+                        <a href="/doctors-calendar" class="nav-link {% if active_page == 'doctors-calendar' %}active{% endif %}">Календарь</a>
+                    {% endif %}
                     <a href="/contacts" class="nav-link {% if active_page == 'contacts' %}active{% endif %}">Контакты</a>
                 </nav>
                 <div class="header-right">
                     {% if current_user %}
-                        <a href="/profile/{{ current_user.id }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        {% if current_user.role == 'doctor' %}
+                            <a href="/doctors/profile/{{ current_user.id }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        {% else %}
+                            <a href="/profile/{{ current_user.id }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        {% endif %}
                         <form method="POST" action="/logout" style="display: inline;" id="logout-form">
                             {% if csrf_token %}
                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

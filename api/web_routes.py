@@ -424,6 +424,7 @@ def application_donor_post(
     date: str = Form(...),
     time: str = Form(...),
     application_status: str = Form(..., alias="status"),
+    type: str = Form("кровь"),  # Тип донации, по умолчанию "кровь"
     session: Session = Depends(get_db_session)
 ):
     """Обработка формы заявки на донацию"""
@@ -475,12 +476,30 @@ def application_donor_post(
                 status_code=status.HTTP_400_BAD_REQUEST
             )
         
+        # Валидация типа донации
+        valid_types = ["плазма", "кровь", "плазма+кровь"]
+        if type not in valid_types:
+            places_list = session.query(Place).all()
+            return templates.TemplateResponse(
+                "application_donor.html",
+                {
+                    "request": request,
+                    "active_page": "application_donor",
+                    "places": places_list,
+                    "csrf_token": csrf_token,
+                    "error": f"Недопустимый тип донации. Допустимые значения: {', '.join(valid_types)}",
+                    "current_user": current_user
+                },
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
         # Создаем заявку
         application = Application(
             place_id=place_id,
             status=application_status,
             date=date_datetime,
-            time=time_datetime
+            time=time_datetime,
+            type=type
         )
         
         session.add(application)

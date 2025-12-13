@@ -150,6 +150,63 @@ curl -X POST http://127.0.0.1:5000/donors/ABC123/notify \
      }'
 ```
 
+### Заявки на донацию (Applications)
+
+| Метод | Эндпоинт | Описание |
+|-------|----------|----------|
+| `POST` | `/applications/` | Создать новую заявку на донацию |
+| `GET` | `/applications/` | Получить список всех заявок |
+| `GET` | `/applications/{application_id}` | Получить заявку по ID |
+| `GET` | `/applications/place/{place_id}` | Получить все заявки для конкретного места |
+| `PUT` | `/applications/{application_id}` | Обновить заявку |
+| `DELETE` | `/applications/{application_id}` | Удалить заявку |
+
+**Создание заявки:**
+```bash
+curl -X POST http://127.0.0.1:5000/applications/ \
+     -H "Content-Type: application/json" \
+     -d '{
+       "place_id": 1,
+       "status": "открыта",
+       "date": "2024-12-31T00:00:00Z",
+       "time": "2024-12-31T10:00:00Z",
+       "type": "кровь"
+     }'
+```
+
+**Получение заявки по ID:**
+```bash
+curl -X GET http://127.0.0.1:5000/applications/1
+```
+
+**Получение заявок по месту:**
+```bash
+curl -X GET http://127.0.0.1:5000/applications/place/1
+```
+
+**Обновление заявки:**
+```bash
+curl -X PUT http://127.0.0.1:5000/applications/1 \
+     -H "Content-Type: application/json" \
+     -d '{
+       "status": "закрыта",
+       "type": "плазма+кровь"
+     }'
+```
+
+**Удаление заявки:**
+```bash
+curl -X DELETE http://127.0.0.1:5000/applications/1
+```
+
+**Поля заявки:**
+- `place_id` (int, обязательное) - ID места проведения донации
+- `status` (string, обязательное) - Статус заявки
+- `date` (datetime, обязательное) - Дата донации
+- `time` (datetime, обязательное) - Время донации
+- `type` (string, обязательное) - Тип донации: `"плазма"`, `"кровь"`, `"плазма+кровь"`
+- `created_at` (datetime, автоматическое) - Дата и время создания заявки
+
 ## 🌐 Веб-интерфейс
 
 Приложение предоставляет следующие веб-страницы:

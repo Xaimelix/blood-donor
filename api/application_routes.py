@@ -50,13 +50,19 @@ def create_application(
             place_id=payload.place_id,
             status=payload.status,
             date=payload.date,
-            time=payload.time
+            time=payload.time,
+            type=payload.type
         )
+        
+        # Логирование для отладки
+        logger.info(f"Creating application with date={payload.date}, time={payload.time}")
         
         session.add(application)
         session.commit()
         session.refresh(application)
-        logger.info(f"Application created: id={application.id}")
+        
+        # Логирование после сохранения
+        logger.info(f"Application created: id={application.id}, date={application.date}, time={application.time}")
         return ApplicationResponse.model_validate(application)
     except HTTPException:
         raise
@@ -141,7 +147,8 @@ def update_application(
             payload.place_id is not None,
             payload.status is not None,
             payload.date is not None,
-            payload.time is not None
+            payload.time is not None,
+            payload.type is not None
         ])
         
         if not has_updates:
@@ -163,6 +170,9 @@ def update_application(
         
         if payload.time is not None:
             application.time = payload.time
+        
+        if payload.type is not None:
+            application.type = payload.type
         
         session.commit()
         session.refresh(application)
@@ -202,4 +212,38 @@ def delete_application(
             detail=str(e)
         )
 
+@router.get("/date/{date}", response_model=List[ApplicationResponse])
+def get_applications_by_date(date: str, session: Session = Depends(get_db_session)):
+    """Получить заявки по дате"""
+    try:
+        from datetime import datetime, timedelta
+        from sqlalchemy import func
 
+        # Парсим только дату (yyyy-mm-dd)
+        date_obj = datetime.strptime(date, "%Y-%m-%d").date()
+        
+        # Фильтруем заявки по дате (сравниваем только дату, без времени)
+        # Используем func.date() для извлечения даты из datetime поля
+        applications = session.query(Application).filter(
+            func.date(Application.date) == date_obj
+        ).all()
+        
+        # Логирование для отладки
+        logger.info(f"Searching applications for date {date} (date_obj: {date_obj})")
+        logger.info(f"Found {len(applications)} applications")
+        for app in applications:
+            logger.debug(f"Application ID {app.id}: date={app.date}, time={app.time}")
+        return [ApplicationResponse.model_validate(app) for app in applications]
+    except ValueError as e:
+        logger.error(f"Invalid date format: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid date format. Expected yyyy-mm-dd, got: {date}"
+        )
+    except Exception as e:
+        logger.error(f"Error getting applications by date: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+    

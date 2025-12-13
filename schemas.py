@@ -88,6 +88,7 @@ class ApplicationCreate(BaseModel):
     status: str = Field(..., min_length=1, max_length=128, description="Статус заявки")
     date: datetime = Field(..., description="Дата донации")
     time: datetime = Field(..., description="Время донации")
+    type: str = Field(..., min_length=1, max_length=128, description="Тип донации: плазма, кровь, плазма+кровь")
 
 
 class ApplicationResponse(BaseModel):
@@ -96,6 +97,7 @@ class ApplicationResponse(BaseModel):
     status: str
     date: datetime
     time: datetime
+    type: str
     created_at: datetime
 
     class Config:
@@ -107,6 +109,7 @@ class ApplicationUpdate(BaseModel):
     status: Optional[str] = Field(None, min_length=1, max_length=128, description="Статус заявки")
     date: Optional[datetime] = Field(None, description="Дата донации")
     time: Optional[datetime] = Field(None, description="Время донации")
+    type: Optional[str] = Field(None, min_length=1, max_length=128, description="Тип донации: плазма, кровь, плазма+кровь")
 
 
 class ApplicationToDonorCreate(BaseModel):

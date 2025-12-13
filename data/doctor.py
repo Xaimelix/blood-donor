@@ -25,4 +25,9 @@ class Doctor(SqlAlchemyBase):
     def check_password(self, password: str) -> bool:
         """Проверить пароль"""
         return check_password_hash(self.password, password)
+    
+    @property
+    def role(self) -> str:
+        """Возвращает роль пользователя"""
+        return "doctor"
 

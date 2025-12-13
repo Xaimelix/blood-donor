@@ -14,5 +14,6 @@ class Application(SqlAlchemyBase):
     place_id: Mapped[int] = mapped_column(Integer, ForeignKey("places.id"), nullable=False)
     date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     time: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    type: Mapped[str] = mapped_column(String(128), nullable=False) # плазма, кровь,плазма+кровь
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 

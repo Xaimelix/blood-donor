@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DonorConnect{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/doctors.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <img src="/static/images/logo_main.png" alt="DonorConnect" class="logo-image">
+                        </div>
+                        <span class="logo-text">DonorConnect</span>
+                    </div>
+                </div>
+                <nav class="header-nav">
+                    <a href="/" class="nav-link {% if active_page == 'index' %}active{% endif %}">О Проекте</a>
+                    <a href="/doctors" class="nav-link {% if active_page == 'doctors' %}active{% endif %}">Врачам</a>
+                    <a href="/doctors-calendar" class="nav-link {% if active_page == 'doctors-calendar' %}active{% endif %}">Календарь</a>
+                    <a href="/contacts" class="nav-link {% if active_page == 'contacts' %}active{% endif %}">Контакты</a>
+                </nav>
+                <div class="header-right">
+                    {% if current_user %}
+                        {% if current_user.role == 'doctor' %}
+                            <a href="/doctors/profile/{{ current_user.id }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        {% else %}
+                            <a href="/profile/{{ current_user.id }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        {% endif %}
+                        <form method="POST" action="/logout" style="display: inline;" id="logout-form">
+                            {% if csrf_token %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            {% endif %}
+                            <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer; padding: 0; font: inherit; color: inherit; text-decoration: none;">Выйти</button>
+                        </form>
+                    {% else %}
+                        <a href="/login" class="nav-link {% if active_page == 'login' %}active{% endif %}">Войти</a>
+                        <a href="/register" class="nav-link {% if active_page == 'register' %}active{% endif %}">Регистрация</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <h1>Календарь</h1>
+        </div>
+        <div class="container">
+            <h2>Выберите дату и время для открытия ячейки для записи донора на донорство</h2>
+            <div class="calendar-container">
+                <div class="calendar-container-type">
+                    <button class="calendar-button" id="calendar-type-button">Тип календаря</button>
+                    <div class="calendar-type-menu">
+                        <button class="calendar-type-menu-button" id="calendar-type-menu-button-1">Сегодня</button>
+                        <button class="calendar-type-menu-button" id="calendar-type-menu-button-2">Сегодня и завтра</button>
+                        <button class="calendar-type-menu-button" id="calendar-type-menu-button-3">Неделя</button>
+                        <button class="calendar-type-menu-button" id="calendar-type-menu-button-4">Месяц</button>
+                    </div>
+                </div>
+                <div class="calendar-header">
+                    <button class="calendar-button" id="prev-month">Назад</button>
+                    <span class="calendar-title" id="calendar-month-year"></span>
+                    <button class="calendar-button" id="next-month">Вперед</button>
+                </div>
+                <div class="calendar-body">
+                    <div class="calendar-day">
+                        <span class="calendar-day-number" id="today-date">Сегодня, </span>
+                        <span class="calendar-day-name" id="today-day"></span>
+                    </div>
+                    <div class="calendar-day">
+                        <span class="calendar-day-number" id="tomorrow-date">Завтра, </span>
+                        <span class="calendar-day-name" id="tomorrow-day"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Overlay для затемнения фона -->
+    <div class="application-form-overlay" id="application-form-overlay"></div>
+    
+    <!-- Выпадающее меню для создания заявки -->
+    <div class="application-form-popup" id="application-form-popup" style="display: none;">
+        <form id="application-form">
+            <h3>Создать заявку на донацию</h3>
+            <div class="form-group">
+                <label for="form-date">Дата:</label>
+                <input type="text" id="form-date" readonly>
+            </div>
+            <div class="form-group">
+                <label for="form-time">Время:</label>
+                <select id="form-time" required>
+                    <option value="">Выберите время</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="form-type">Тип донации:</label>
+                <select id="form-type" required>
+                    <option value="">Выберите тип</option>
+                    <option value="плазма">Плазма</option>
+                    <option value="кровь">Кровь</option>
+                </select>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" id="submit-form">Создать заявку</button>
+                <button type="button" id="close-form">Отмена</button>
+            </div>
+            <div id="form-message" class="form-message" style="display: none;"></div>
+        </form>
+    </div>
+
+    <script>
+        // Передача doctor_id в JavaScript
+        {% if current_user %}
+        const DOCTOR_ID = {{ current_user.id }};
+        {% else %}
+        const DOCTOR_ID = null;
+        {% endif %}
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <p>Свяжитесь с нами</p>
+                    <p>Проект РУДН</p>
+                </div>
+                <div class="footer-right">
+                    <button class="footer-button">Связаться с нами</button>
+                    <div class="footer-logo">
+                        <img src="/static/images/logo_main.png" alt="DonorConnect" class="footer-logo-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+    <script src="/static/js/doctors_calendar.js"></script>
+</body>
+</html>
+
