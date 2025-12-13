@@ -111,6 +111,53 @@ def list_applications_to_donors(session: Session = Depends(get_db_session)):
         )
 
 
+# Важно: более специфичные роуты должны быть определены ПЕРЕД общими параметризованными роутами
+@router.get("/donor/{donor_id}", response_model=List[ApplicationToDonorResponse])
+def get_applications_by_donor(
+    donor_id: int,
+    session: Session = Depends(get_db_session)
+):
+    """Получить все записи конкретного донора"""
+    try:
+        _verify_donor_exists(session, donor_id)
+        records = session.query(Application_to_donor).filter(
+            Application_to_donor.donor_id == donor_id
+        ).all()
+        logger.info(f"Application_to_donor records found for donor_id={donor_id}: {len(records)}")
+        return [ApplicationToDonorResponse.model_validate(record) for record in records]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting Application_to_donor by donor: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@router.get("/application/{application_id}", response_model=List[ApplicationToDonorResponse])
+def get_donors_by_application(
+    application_id: int,
+    session: Session = Depends(get_db_session)
+):
+    """Получить всех доноров, записанных на конкретный слот"""
+    try:
+        _verify_application_exists(session, application_id)
+        records = session.query(Application_to_donor).filter(
+            Application_to_donor.application_id == application_id
+        ).all()
+        logger.info(f"Application_to_donor records found for application_id={application_id}: {len(records)}")
+        return [ApplicationToDonorResponse.model_validate(record) for record in records]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting Application_to_donor by application: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
 @router.get("/{record_id}", response_model=ApplicationToDonorResponse)
 def get_application_to_donor(
     record_id: int,
@@ -184,52 +231,6 @@ def delete_application_to_donor(
     except Exception as e:
         session.rollback()
         logger.error(f"Error deleting Application_to_donor: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/donor/{donor_id}", response_model=List[ApplicationToDonorResponse])
-def get_applications_by_donor(
-    donor_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все записи конкретного донора"""
-    try:
-        _verify_donor_exists(session, donor_id)
-        records = session.query(Application_to_donor).filter(
-            Application_to_donor.donor_id == donor_id
-        ).all()
-        logger.info(f"Application_to_donor records found for donor_id={donor_id}: {len(records)}")
-        return [ApplicationToDonorResponse.model_validate(record) for record in records]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting Application_to_donor by donor: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/application/{application_id}", response_model=List[ApplicationToDonorResponse])
-def get_donors_by_application(
-    application_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить всех доноров, записанных на конкретный слот"""
-    try:
-        _verify_application_exists(session, application_id)
-        records = session.query(Application_to_donor).filter(
-            Application_to_donor.application_id == application_id
-        ).all()
-        logger.info(f"Application_to_donor records found for application_id={application_id}: {len(records)}")
-        return [ApplicationToDonorResponse.model_validate(record) for record in records]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting Application_to_donor by application: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)

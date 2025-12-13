@@ -27,8 +27,13 @@
                 </nav>
                 <div class="header-right">
                     {% if current_user %}
-                        <a href="/profile" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
-                        <a href="/logout" class="nav-link {% if active_page == 'logout' %}active{% endif %}">Выйти</a>
+                        <a href="/profile/{{ current_user.id }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">👤 Профиль</a>
+                        <form method="POST" action="/logout" style="display: inline;" id="logout-form">
+                            {% if csrf_token %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            {% endif %}
+                            <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer; padding: 0; font: inherit; color: inherit; text-decoration: none;">Выйти</button>
+                        </form>
                     {% else %}
                         <a href="/login" class="nav-link {% if active_page == 'login' %}active{% endif %}">Войти</a>
                         <a href="/register" class="nav-link {% if active_page == 'register' %}active{% endif %}">Регистрация</a>

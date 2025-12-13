@@ -84,6 +84,28 @@ def list_applications(session: Session = Depends(get_db_session)):
         )
 
 
+# Важно: более специфичные роуты должны быть определены ПЕРЕД общими параметризованными роутами
+@router.get("/place/{place_id}", response_model=List[ApplicationResponse])
+def get_applications_by_place(
+    place_id: int,
+    session: Session = Depends(get_db_session)
+):
+    """Получить все заявки для конкретного места"""
+    try:
+        _verify_place_exists(session, place_id)
+        applications = session.query(Application).filter(Application.place_id == place_id).all()
+        logger.info(f"Applications found for place_id={place_id}: {len(applications)}")
+        return [ApplicationResponse.model_validate(app) for app in applications]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting applications by place: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
 @router.get("/{application_id}", response_model=ApplicationResponse)
 def get_application(
     application_id: int,
@@ -175,27 +197,6 @@ def delete_application(
     except Exception as e:
         session.rollback()
         logger.error(f"Error deleting application: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/place/{place_id}", response_model=List[ApplicationResponse])
-def get_applications_by_place(
-    place_id: int,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все заявки для конкретного места"""
-    try:
-        _verify_place_exists(session, place_id)
-        applications = session.query(Application).filter(Application.place_id == place_id).all()
-        logger.info(f"Applications found for place_id={place_id}: {len(applications)}")
-        return [ApplicationResponse.model_validate(app) for app in applications]
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error getting applications by place: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)

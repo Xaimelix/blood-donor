@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 from .donors_routes import router as donors_router
 from .web_routes import router as web_router
 from .doctors_routes import router as doctors_router
+from .doctors_web_routes import router as doctors_web_router
 from .application_routes import router as applications_router
 from .application_to_donor_routes import router as application_to_donor_router
 from .places import router as places_router
@@ -42,9 +43,10 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Подключение роутеров
-# Важно: web_router должен быть подключен ПЕРЕД doctors_router,
-# чтобы веб-роуты /doctors/register, /doctors/login обрабатывались корректно
+# Важно: doctors_web_router должен быть подключен ПЕРЕД web_router,
+# чтобы роуты /doctors/* обрабатывались первыми
 app.include_router(donors_router, prefix="/donors", tags=["donors"])
+app.include_router(doctors_web_router, tags=["doctors-web"])
 app.include_router(web_router, tags=["web"])
 app.include_router(doctors_router, prefix="/doctors", tags=["doctors"])
 app.include_router(applications_router, prefix="/applications", tags=["applications"])
@@ -59,6 +61,10 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     Глобальный обработчик HTTP исключений.
     Различает веб-запросы (HTML) и API-запросы (JSON).
     """
+    # Специальная обработка для 401 Unauthorized
+    if exc.status_code == 401:
+        return await unauthorized_handler(request, exc)
+    
     # Проверяем Accept заголовок для определения типа запроса
     accept = request.headers.get("accept", "")
     url_path = request.url.path
@@ -110,5 +116,43 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     return JSONResponse(
         status_code=exc.status_code,
         content={"detail": exc.detail}
+    )
+
+
+async def unauthorized_handler(request: Request, exc: HTTPException):
+    """
+    Обработчик для 401 Unauthorized исключений.
+    Всегда выводит detail, если он передан.
+    """
+    accept = request.headers.get("accept", "")
+    url_path = request.url.path
+    
+    # Определяем API префиксы
+    api_prefixes = ["/donors", "/doctors", "/applications", "/applications-to-donors", "/places", "/telegram"]
+    is_api_path = any(url_path.startswith(prefix) for prefix in api_prefixes)
+    
+    # Для API-запросов (JSON) возвращаем JSON с detail
+    if is_api_path and "application/json" in accept:
+        return JSONResponse(
+            status_code=401,
+            content={"detail": exc.detail if exc.detail else "Требуется авторизация"}
+        )
+    
+    # Для веб-запросов (HTML) возвращаем HTML страницу с ошибкой
+    # Используем detail, если он передан, иначе стандартное сообщение
+    error_detail = exc.detail if exc.detail else "Требуется авторизация"
+    error_message = error_detail  # Для 401 используем detail как основное сообщение
+    
+    return templates.TemplateResponse(
+        "error.html",
+        {
+            "request": request,
+            "error_code": 401,
+            "error_message": error_message,
+            "error_detail": error_detail,
+            "active_page": None,
+            "current_user": None
+        },
+        status_code=401
     )
 

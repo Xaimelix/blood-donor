@@ -27,7 +27,7 @@ def get_message_service() -> SMSMessageService:
     return SMSMessageService()
 
 
-SESSION_TTL_SECONDS = 7 * 24 * 60 * 60  # 7 дней
+SESSION_TTL_SECONDS = 3 * 24 * 60 * 60  # 3 дня
 
 
 def _regen_session(request: Request) -> None:

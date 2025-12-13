@@ -7,23 +7,15 @@ from typing import Optional
 import logging
 
 from data.donor import Donor
-from data.doctor import Doctor
 from data.support_request import SupportRequest
 from data.application import Application
 from data.places import Place
-from .dependencies import get_db_session, get_or_create_csrf_token
+from .dependencies import get_db_session, get_or_create_csrf_token, set_session_user, get_current_user_from_session, clear_session
 from werkzeug.security import generate_password_hash, check_password_hash
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
 logger = logging.getLogger(__name__)
-
-
-# Временная заглушка для current_user (позже можно добавить аутентификацию)
-def get_current_user(request: Request):
-    """Получить текущего пользователя (заглушка)"""
-    # TODO: Реализовать аутентификацию через JWT или сессии
-    return None
 
 
 def normalize_phone_number(phone_number: str) -> str:
@@ -32,41 +24,46 @@ def normalize_phone_number(phone_number: str) -> str:
 
 
 @router.get("/", response_class=HTMLResponse)
-def index(request: Request):
+def index(request: Request, session: Session = Depends(get_db_session)):
     """Главная страница - О Проекте"""
+    current_user = get_current_user_from_session(request, session)
+    csrf_token = get_or_create_csrf_token(request)
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
             "active_page": "index",
-            "current_user": None
+            "current_user": current_user,
+            "csrf_token": csrf_token
         }
     )
 
 
-@router.get("/recovery", response_class=HTMLResponse)
-def recovery(request: Request):
-    """Страница с информацией о восстановлении после донации"""
-    return templates.TemplateResponse(
-        "recovery.html",
-        {
-            "request": request,
-            "active_page": "recovery",
-            "current_user": None
-        }
-    )
+# @router.get("/recovery", response_class=HTMLResponse)
+# def recovery(request: Request, session: Session = Depends(get_db_session)):
+#     """Страница с информацией о восстановлении после донации"""
+#     current_user = get_current_user_from_session(request, session)
+#     return templates.TemplateResponse(
+#         "recovery.html",
+#         {
+#             "request": request,
+#             "active_page": "recovery",
+#             "current_user": current_user
+#         }
+#     )
 
 
 @router.get("/contacts", response_class=HTMLResponse)
-def contacts_get(request: Request):
+def contacts_get(request: Request, session: Session = Depends(get_db_session)):
     """Страница контактов"""
     csrf_token = get_or_create_csrf_token(request)
+    current_user = get_current_user_from_session(request, session)
     return templates.TemplateResponse(
         "contacts.html",
         {
             "request": request,
             "active_page": "contacts",
-            "current_user": None,
+            "current_user": current_user,
             "csrf_token": csrf_token
         }
     )
@@ -93,12 +90,13 @@ def contacts_post(
         session.add(support_request)
         session.commit()
         
+        current_user = get_current_user_from_session(request, session)
         return templates.TemplateResponse(
             "contacts.html",
             {
                 "request": request,
                 "active_page": "contacts",
-                "current_user": None,
+                "current_user": current_user,
                 "csrf_token": csrf_token,
                 "success": True,
                 "message": "Спасибо! Ваше сообщение отправлено и зарегистрировано."
@@ -106,12 +104,13 @@ def contacts_post(
         )
     except Exception as e:
         session.rollback()
+        current_user = get_current_user_from_session(request, session)
         return templates.TemplateResponse(
             "contacts.html",
             {
                 "request": request,
                 "active_page": "contacts",
-                "current_user": None,
+                "current_user": current_user,
                 "csrf_token": csrf_token,
                 "success": False,
                 "message": f"Произошла ошибка при отправке сообщения: {str(e)}"
@@ -120,15 +119,16 @@ def contacts_post(
 
 
 @router.get("/login", response_class=HTMLResponse)
-def login_get(request: Request):
+def login_get(request: Request, session: Session = Depends(get_db_session)):
     """Страница входа"""
     csrf_token = get_or_create_csrf_token(request)
+    current_user = get_current_user_from_session(request, session)
     return templates.TemplateResponse(
         "login.html",
         {
             "request": request,
             "active_page": "login",
-            "current_user": None,
+            "current_user": current_user,
             "csrf_token": csrf_token
         }
     )
@@ -147,15 +147,16 @@ def login_post(
     phone_number_normalized = normalize_phone_number(phone_number)
     donor = session.query(Donor).filter(Donor.phone_number == phone_number_normalized).one_or_none()
     if donor and donor.check_password(password):
-        # TODO: Создать сессию/JWT токен
+        set_session_user(request, donor.id, "donor")
         return RedirectResponse(url=f"/profile/{donor.id}", status_code=status.HTTP_302_FOUND)
     else:
+        current_user = get_current_user_from_session(request, session)
         return templates.TemplateResponse(
             "login.html",
             {
                 "request": request,
                 "active_page": "login",
-                "current_user": None,
+                "current_user": current_user,
                 "csrf_token": csrf_token,
                 "error": "Неверный номер телефона или пароль"
             },
@@ -164,15 +165,16 @@ def login_post(
 
 
 @router.get("/register", response_class=HTMLResponse)
-def register_get(request: Request):
+def register_get(request: Request, session: Session = Depends(get_db_session)):
     """Страница регистрации"""
     csrf_token = get_or_create_csrf_token(request)
+    current_user = get_current_user_from_session(request, session)
     return templates.TemplateResponse(
         "register.html",
         {
             "request": request,
             "active_page": "register",
-            "current_user": None,
+            "current_user": current_user,
             "csrf_token": csrf_token
         }
     )
@@ -195,6 +197,7 @@ def register_post(
         "birth_date": birth_date
     }
     
+    current_user = get_current_user_from_session(request, session)
     try:
         # Валидация пароля
         if len(password) < 6:
@@ -203,7 +206,7 @@ def register_post(
                 {
                     "request": request,
                     "active_page": "register",
-                    "current_user": None,
+                    "current_user": current_user,
                     "csrf_token": csrf_token,
                     "error": "Пароль должен содержать минимум 6 символов",
                     "form_data": form_data
@@ -219,7 +222,7 @@ def register_post(
                 {
                     "request": request,
                     "active_page": "register",
-                    "current_user": None,
+                    "current_user": current_user,
                     "csrf_token": csrf_token,
                     "error": f"Недопустимое значение пола. Допустимые значения: {', '.join(valid_genders)}",
                     "form_data": form_data
@@ -235,7 +238,7 @@ def register_post(
                 {
                     "request": request,
                     "active_page": "register",
-                    "current_user": None,
+                    "current_user": current_user,
                     "csrf_token": csrf_token,
                     "error": "Номер телефона должен содержать минимум 10 цифр",
                     "form_data": form_data
@@ -252,7 +255,7 @@ def register_post(
                 {
                     "request": request,
                     "active_page": "register",
-                    "current_user": None,
+                    "current_user": current_user,
                     "csrf_token": csrf_token,
                     "error": "Неверный формат даты рождения. Используйте формат YYYY-MM-DD",
                     "form_data": form_data
@@ -268,7 +271,7 @@ def register_post(
                 {
                     "request": request,
                     "active_page": "register",
-                    "current_user": None,
+                    "current_user": current_user,
                     "csrf_token": csrf_token,
                     "error": "Дата рождения не может быть в будущем",
                     "form_data": form_data
@@ -287,7 +290,7 @@ def register_post(
                 {
                     "request": request,
                     "active_page": "register",
-                    "current_user": None,
+                    "current_user": current_user,
                     "csrf_token": csrf_token,
                     "error": "Донор с таким номером телефона уже существует",
                     "form_data": form_data
@@ -305,16 +308,18 @@ def register_post(
         session.add(donor)
         session.commit()
         
+        set_session_user(request, donor.id, "donor")
         return RedirectResponse(url=f"/profile/{donor.id}", status_code=status.HTTP_302_FOUND)
     except Exception as e:
         session.rollback()
         logger.error(f"Ошибка при регистрации донора: {str(e)}", exc_info=True)
+        current_user = get_current_user_from_session(request, session)
         return templates.TemplateResponse(
             "register.html",
             {
                 "request": request,
                 "active_page": "register",
-                "current_user": None,
+                "current_user": current_user,
                 "csrf_token": csrf_token,
                 "error": f"Произошла ошибка при регистрации. Попробуйте ещё раз.",
                 "form_data": form_data
@@ -323,10 +328,36 @@ def register_post(
         )
 
 
+@router.post("/logout", response_class=HTMLResponse)
+def logout(
+    request: Request,
+    csrf_token: str = Form(None),
+    session: Session = Depends(get_db_session)
+):
+    """Выход из системы"""
+    # CSRF проверка не обязательна для logout, но можно добавить если нужно
+    clear_session(request)
+    return RedirectResponse(url="/", status_code=status.HTTP_302_FOUND)
+
+
 @router.get("/profile/{donor_id}", response_class=HTMLResponse)
 def profile(request: Request, donor_id: int, session: Session = Depends(get_db_session)):
     """Страница профиля"""
-    # TODO: Добавить проверку аутентификации
+    # Проверка аутентификации
+    current_user = get_current_user_from_session(request, session)
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуется авторизация"
+        )
+    
+    # Проверка, что пользователь может заходить только в свой профиль
+    if current_user.id != donor_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Доступ запрещен"
+        )
+    
     donor = session.query(Donor).filter(Donor.id == donor_id).one_or_none()
     if not donor:
         raise HTTPException(
@@ -334,6 +365,7 @@ def profile(request: Request, donor_id: int, session: Session = Depends(get_db_s
             detail="Донор не найден"
         )
     
+    csrf_token = get_or_create_csrf_token(request)
     return templates.TemplateResponse(
         "profile.html",
         {
@@ -341,176 +373,8 @@ def profile(request: Request, donor_id: int, session: Session = Depends(get_db_s
             "active_page": "profile",
             "donor_id": donor_id,
             "donor": donor,
-            "current_user": None
-        }
-    )
-
-
-# ========== Роуты для врачей ==========
-# Важно: более специфичные роуты должны быть определены ПЕРЕД общим роутом /doctors
-
-@router.get("/doctors/register", response_class=HTMLResponse)
-def doctor_register_get(
-    request: Request,
-    session: Session = Depends(get_db_session)
-):
-    """Страница регистрации врача"""
-    csrf_token = get_or_create_csrf_token(request)
-    # Получаем список всех мест для выбора
-    places_list = session.query(Place).all()
-    return templates.TemplateResponse(
-        "register_doctor.html",
-        {
-            "request": request,
-            "active_page": "doctors_register",
-            "current_user": None,
-            "csrf_token": csrf_token,
-            "places": places_list
-        }
-    )
-
-
-@router.post("/doctors/register", response_class=HTMLResponse)
-def doctor_register_post(
-    request: Request,
-    name: str = Form(...),
-    email: str = Form(...),
-    phone_number: str = Form(...),
-    specialization: str = Form(...),
-    place_id: int = Form(...),
-    password: str = Form(...),
-    session: Session = Depends(get_db_session)
-):
-    """Обработка формы регистрации врача"""
-    csrf_token = get_or_create_csrf_token(request)
-    places_list = session.query(Place).all()
-    
-    try:
-        # Проверяем существование места
-        place = session.query(Place).filter(Place.id == place_id).one_or_none()
-        if not place:
-            return templates.TemplateResponse(
-                "register_doctor.html",
-                {
-                    "request": request,
-                    "active_page": "doctors_register",
-                    "current_user": None,
-                    "csrf_token": csrf_token,
-                    "places": places_list,
-                    "error": f"Место с ID {place_id} не найдено"
-                },
-                status_code=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Проверяем, не существует ли уже врач с таким email или телефоном
-        existing_doctor = session.query(Doctor).filter(
-            (Doctor.email == email) | (Doctor.phone_number == phone_number)
-        ).one_or_none()
-        
-        if existing_doctor:
-            error_msg = "Врач с таким email уже существует" if existing_doctor.email == email else "Врач с таким номером телефона уже существует"
-            return templates.TemplateResponse(
-                "register_doctor.html",
-                {
-                    "request": request,
-                    "active_page": "doctors_register",
-                    "current_user": None,
-                    "csrf_token": csrf_token,
-                    "places": places_list,
-                    "error": error_msg
-                },
-                status_code=status.HTTP_400_BAD_REQUEST
-            )
-        
-        doctor = Doctor(
-            name=name,
-            email=email,
-            phone_number=phone_number,
-            specialization=specialization,
-            place_id=place_id
-        )
-        doctor.set_password(password)
-        session.add(doctor)
-        session.commit()
-        
-        return RedirectResponse(url=f"/doctors/profile/{doctor.id}", status_code=status.HTTP_302_FOUND)
-    except Exception as e:
-        session.rollback()
-        return templates.TemplateResponse(
-            "register_doctor.html",
-            {
-                "request": request,
-                "active_page": "doctors_register",
-                "current_user": None,
-                "csrf_token": csrf_token,
-                "places": places_list,
-                "error": f"Ошибка при регистрации: {str(e)}"
-            },
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
-
-
-@router.get("/doctors/login", response_class=HTMLResponse)
-def doctor_login_get(request: Request):
-    """Страница входа для врачей"""
-    csrf_token = get_or_create_csrf_token(request)
-    return templates.TemplateResponse(
-        "login_doctor.html",
-        {
-            "request": request,
-            "active_page": "doctors_login",
-            "current_user": None,
+            "current_user": current_user,
             "csrf_token": csrf_token
-        }
-    )
-
-
-@router.post("/doctors/login", response_class=HTMLResponse)
-def doctor_login_post(
-    request: Request,
-    email: str = Form(...),
-    password: str = Form(...),
-    session: Session = Depends(get_db_session)
-):
-    """Обработка формы входа для врачей"""
-    csrf_token = get_or_create_csrf_token(request)
-    doctor = session.query(Doctor).filter(Doctor.email == email).one_or_none()
-    if doctor and doctor.check_password(password):
-        # TODO: Создать сессию/JWT токен
-        return RedirectResponse(url=f"/doctors/profile/{doctor.id}", status_code=status.HTTP_302_FOUND)
-    else:
-        return templates.TemplateResponse(
-            "login_doctor.html",
-            {
-                "request": request,
-                "active_page": "doctors_login",
-                "current_user": None,
-                "csrf_token": csrf_token,
-                "error": "Неверный email или пароль"
-            },
-            status_code=status.HTTP_401_UNAUTHORIZED
-        )
-
-
-@router.get("/doctors/profile/{doctor_id}", response_class=HTMLResponse)
-def doctor_profile(request: Request, doctor_id: int, session: Session = Depends(get_db_session)):
-    """Страница профиля врача"""
-    # TODO: Добавить проверку аутентификации
-    doctor = session.query(Doctor).filter(Doctor.id == doctor_id).one_or_none()
-    if not doctor:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Врач не найден"
-        )
-    
-    return templates.TemplateResponse(
-        "profile_doctor.html",
-        {
-            "request": request,
-            "active_page": "doctors_profile",
-            "doctor_id": doctor_id,
-            "doctor": doctor,
-            "current_user": None
         }
     )
 
@@ -523,6 +387,7 @@ def application_donor_get(
     """Страница заявки на донацию"""
     try:
         csrf_token = get_or_create_csrf_token(request)
+        current_user = get_current_user_from_session(request, session)
         # Получаем список всех мест для выбора
         places_list = session.query(Place).all()
         
@@ -532,12 +397,13 @@ def application_donor_get(
                 "request": request,
                 "active_page": "application_donor",
                 "places": places_list,
-                "current_user": None,
+                "current_user": current_user,
                 "csrf_token": csrf_token
             }
         )
     except Exception as e:
         csrf_token = get_or_create_csrf_token(request)
+        current_user = get_current_user_from_session(request, session)
         return templates.TemplateResponse(
             "application_donor.html",
             {
@@ -546,7 +412,7 @@ def application_donor_get(
                 "places": [],
                 "csrf_token": csrf_token,
                 "error": f"Ошибка при загрузке данных: {str(e)}",
-                "current_user": None
+                "current_user": current_user
             }
         )
 
@@ -562,6 +428,7 @@ def application_donor_post(
 ):
     """Обработка формы заявки на донацию"""
     csrf_token = get_or_create_csrf_token(request)
+    current_user = get_current_user_from_session(request, session)
     try:
         # Проверяем существование места
         place = session.query(Place).filter(Place.id == place_id).one_or_none()
@@ -575,7 +442,7 @@ def application_donor_post(
                     "places": places_list,
                     "csrf_token": csrf_token,
                     "error": f"Место с ID {place_id} не найдено",
-                    "current_user": None
+                    "current_user": current_user
                 },
                 status_code=status.HTTP_404_NOT_FOUND
             )
@@ -603,7 +470,7 @@ def application_donor_post(
                     "places": places_list,
                     "csrf_token": csrf_token,
                     "error": f"Ошибка формата даты или времени: {str(e)}",
-                    "current_user": None
+                    "current_user": current_user
                 },
                 status_code=status.HTTP_400_BAD_REQUEST
             )
@@ -629,7 +496,7 @@ def application_donor_post(
                 "places": places_list,
                 "csrf_token": csrf_token,
                 "success": f"Заявка успешно создана! Номер заявки: {application.id}",
-                "current_user": None
+                "current_user": current_user
             }
         )
     except Exception as e:
@@ -643,20 +510,7 @@ def application_donor_post(
                 "places": places_list,
                 "csrf_token": csrf_token,
                 "error": f"Ошибка при создании заявки: {str(e)}",
-                "current_user": None
+                "current_user": current_user
             },
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
-
-
-@router.get("/doctors", response_class=HTMLResponse)
-def doctors(request: Request):
-    """Страница с информацией для врачей"""
-    return templates.TemplateResponse(
-        "doctors.html",
-        {
-            "request": request,
-            "active_page": "doctors",
-            "current_user": None
-        }
-    )
