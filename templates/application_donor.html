@@ -2,6 +2,11 @@
 
 {% block title %}Заявка на донацию{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/application_donor.css">
+<script src="/static/js/application_donor.js" defer></script>
+{% endblock %}
+
 {% block content %}
 <section class="page-hero">
     <div class="container">
@@ -11,11 +16,22 @@
     </div>
 </section>
 
+<section class="hospitals-section" id="hospitals-section">
+    <div class="container">
+        <div class="hospitals-buttons">
+            <button class="hospital-button" data-place-id="1">Больница 1</button>
+            <button class="hospital-button" data-place-id="2">Больница 2</button>
+            <button class="hospital-button" data-place-id="3">Больница 3</button>
+        </div>
+    </div>
+</section>
 
-{% block extra_scripts %}
-<script>
-    // Устанавливаем минимальную дату как сегодня
-    document.getElementById('date').min = new Date().toISOString().split('T')[0];
-</script>
-{% endblock %}
+<section class="applications-results" id="applications-results" style="display: none;">
+    <div class="container">
+        <div class="results-content" id="results-content">
+            <!-- Результаты будут вставлены здесь через JavaScript -->
+        </div>
+    </div>
+</section>
+
 {% endblock %}

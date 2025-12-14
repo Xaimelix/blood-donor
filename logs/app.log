@@ -1,0 +1,81 @@
+2025-12-14 18:34:24 - root - INFO - Логирование инициализировано с уровнем INFO
+2025-12-14 18:34:24 - __main__ - WARNING - SESSION_SECRET не задан, используется небезопасное значение по умолчанию
+2025-12-14 18:34:25 - __main__ - INFO - Запуск приложения...
+2025-12-14 18:34:25 - data.db_session - INFO - Подключение к базе данных: database.sqlite
+2025-12-14 18:34:25 - data.db_session - INFO - База данных успешно инициализирована, таблицы созданы
+2025-12-14 18:37:24 - __main__ - INFO - Входящий запрос: GET /favicon.ico от 127.0.0.1
+2025-12-14 18:37:24 - __main__ - INFO - Ответ: GET /favicon.ico - Статус: 404 - Время обработки: 0.002с
+2025-12-14 18:37:25 - __main__ - INFO - Входящий запрос: GET /register от 127.0.0.1
+2025-12-14 18:37:25 - __main__ - INFO - Ответ: GET /register - Статус: 200 - Время обработки: 0.054с
+2025-12-14 18:37:35 - __main__ - INFO - Входящий запрос: POST /register от 127.0.0.1
+2025-12-14 18:37:35 - __main__ - INFO - Ответ: POST /register - Статус: 302 - Время обработки: 0.215с
+2025-12-14 18:37:35 - __main__ - INFO - Входящий запрос: GET /profile/1 от 127.0.0.1
+2025-12-14 18:37:35 - __main__ - INFO - Ответ: GET /profile/1 - Статус: 200 - Время обработки: 0.011с
+2025-12-14 18:37:42 - __main__ - INFO - Входящий запрос: GET /static/css/style.css от 127.0.0.1
+2025-12-14 18:37:42 - __main__ - INFO - Ответ: GET /static/css/style.css - Статус: 200 - Время обработки: 0.160с
+2025-12-14 18:37:42 - __main__ - INFO - Входящий запрос: GET /static/css/style.css от 127.0.0.1
+2025-12-14 18:37:42 - __main__ - INFO - Входящий запрос: GET /static/css/style.css от 127.0.0.1
+2025-12-14 18:37:42 - __main__ - INFO - Входящий запрос: GET /static/css/style.css от 127.0.0.1
+2025-12-14 18:37:42 - __main__ - INFO - Входящий запрос: GET /static/css/style.css от 127.0.0.1
+2025-12-14 18:37:42 - __main__ - INFO - Входящий запрос: GET /static/css/style.css от 127.0.0.1
+2025-12-14 18:37:42 - __main__ - INFO - Ответ: GET /static/css/style.css - Статус: 200 - Время обработки: 0.018с
+2025-12-14 18:37:42 - __main__ - INFO - Ответ: GET /static/css/style.css - Статус: 200 - Время обработки: 0.023с
+2025-12-14 18:37:42 - __main__ - INFO - Ответ: GET /static/css/style.css - Статус: 200 - Время обработки: 0.014с
+2025-12-14 18:37:42 - __main__ - INFO - Ответ: GET /static/css/style.css - Статус: 200 - Время обработки: 0.020с
+2025-12-14 18:37:42 - __main__ - INFO - Ответ: GET /static/css/style.css - Статус: 200 - Время обработки: 0.014с
+2025-12-14 18:38:06 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 18:38:06 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.010с
+2025-12-14 19:11:28 - root - INFO - Логирование инициализировано с уровнем INFO
+2025-12-14 19:11:28 - __main__ - WARNING - SESSION_SECRET не задан, используется небезопасное значение по умолчанию
+2025-12-14 19:11:28 - __main__ - INFO - Запуск приложения...
+2025-12-14 19:11:28 - data.db_session - INFO - Подключение к базе данных: database.sqlite
+2025-12-14 19:11:28 - data.db_session - INFO - База данных успешно инициализирована, таблицы созданы
+2025-12-14 19:11:31 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:11:31 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.050с
+2025-12-14 19:11:31 - __main__ - INFO - Входящий запрос: GET /static/css/application_donor.css от 127.0.0.1
+2025-12-14 19:11:31 - __main__ - INFO - Входящий запрос: GET /static/js/application_donor.js от 127.0.0.1
+2025-12-14 19:11:32 - __main__ - INFO - Ответ: GET /static/css/application_donor.css - Статус: 200 - Время обработки: 0.142с
+2025-12-14 19:11:32 - __main__ - INFO - Ответ: GET /static/js/application_donor.js - Статус: 200 - Время обработки: 0.141с
+2025-12-14 19:11:32 - __main__ - INFO - Входящий запрос: GET /favicon.ico от 127.0.0.1
+2025-12-14 19:11:32 - __main__ - INFO - Ответ: GET /favicon.ico - Статус: 404 - Время обработки: 0.002с
+2025-12-14 19:11:37 - __main__ - INFO - Входящий запрос: GET /applications/place/1 от 127.0.0.1
+2025-12-14 19:11:37 - __main__ - INFO - Ответ: GET /applications/place/1 - Статус: 404 - Время обработки: 0.044с
+2025-12-14 19:11:39 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:11:39 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.004с
+2025-12-14 19:11:40 - __main__ - INFO - Входящий запрос: GET /applications/place/2 от 127.0.0.1
+2025-12-14 19:11:40 - __main__ - INFO - Ответ: GET /applications/place/2 - Статус: 404 - Время обработки: 0.005с
+2025-12-14 19:11:40 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:11:40 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.004с
+2025-12-14 19:11:40 - __main__ - INFO - Входящий запрос: GET /applications/place/3 от 127.0.0.1
+2025-12-14 19:11:40 - __main__ - INFO - Ответ: GET /applications/place/3 - Статус: 404 - Время обработки: 0.004с
+2025-12-14 19:11:41 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:11:41 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.004с
+2025-12-14 19:11:41 - __main__ - INFO - Входящий запрос: GET /applications/place/1 от 127.0.0.1
+2025-12-14 19:11:41 - __main__ - INFO - Ответ: GET /applications/place/1 - Статус: 404 - Время обработки: 0.005с
+2025-12-14 19:11:42 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:11:42 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.005с
+2025-12-14 19:11:53 - __main__ - INFO - Входящий запрос: GET /applications/ от 127.0.0.1
+2025-12-14 19:11:53 - api.application_routes - INFO - Applications found: 0
+2025-12-14 19:11:53 - __main__ - INFO - Ответ: GET /applications/ - Статус: 200 - Время обработки: 0.006с
+2025-12-14 19:12:03 - __main__ - INFO - Входящий запрос: GET /applications/ от 127.0.0.1
+2025-12-14 19:12:03 - api.application_routes - INFO - Applications found: 0
+2025-12-14 19:12:03 - __main__ - INFO - Ответ: GET /applications/ - Статус: 200 - Время обработки: 0.003с
+2025-12-14 19:12:52 - __main__ - INFO - Входящий запрос: GET /applications/ от 127.0.0.1
+2025-12-14 19:12:52 - api.application_routes - INFO - Applications found: 0
+2025-12-14 19:12:52 - __main__ - INFO - Ответ: GET /applications/ - Статус: 200 - Время обработки: 0.003с
+2025-12-14 19:14:14 - __main__ - INFO - Входящий запрос: GET /applications/place/3 от 127.0.0.1
+2025-12-14 19:14:14 - __main__ - INFO - Ответ: GET /applications/place/3 - Статус: 404 - Время обработки: 0.005с
+2025-12-14 19:14:15 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:14:15 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.004с
+2025-12-14 19:14:15 - __main__ - INFO - Входящий запрос: GET /static/css/application_donor.css от 127.0.0.1
+2025-12-14 19:14:15 - __main__ - INFO - Входящий запрос: GET /static/js/application_donor.js от 127.0.0.1
+2025-12-14 19:14:15 - __main__ - INFO - Ответ: GET /static/css/application_donor.css - Статус: 200 - Время обработки: 0.007с
+2025-12-14 19:14:15 - __main__ - INFO - Ответ: GET /static/js/application_donor.js - Статус: 304 - Время обработки: 0.009с
+2025-12-14 19:14:16 - __main__ - INFO - Входящий запрос: GET /applications/place/1 от 127.0.0.1
+2025-12-14 19:14:16 - __main__ - INFO - Ответ: GET /applications/place/1 - Статус: 404 - Время обработки: 0.005с
+2025-12-14 19:14:16 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:14:16 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.004с
+2025-12-14 19:14:17 - __main__ - INFO - Входящий запрос: GET /applications/place/1 от 127.0.0.1
+2025-12-14 19:14:17 - __main__ - INFO - Ответ: GET /applications/place/1 - Статус: 404 - Время обработки: 0.004с
+2025-12-14 19:14:19 - __main__ - INFO - Входящий запрос: GET /application_donor от 127.0.0.1
+2025-12-14 19:14:19 - __main__ - INFO - Ответ: GET /application_donor - Статус: 200 - Время обработки: 0.005с

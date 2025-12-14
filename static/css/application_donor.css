@@ -1,0 +1,571 @@
+/* Стили для страницы application_donor - футер внизу */
+body.application-donor-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body.application-donor-page .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+body.application-donor-page .footer {
+    margin-top: auto;
+    padding: 20px 0;
+}
+
+body.application-donor-page .footer-content {
+    font-size: 12px;
+}
+
+/* Уменьшаем размеры элементов футера */
+body.application-donor-page .footer-left p {
+    margin: 2px 0;
+    font-size: 12px;
+}
+
+body.application-donor-page .footer-button {
+    padding: 8px 15px;
+    font-size: 12px;
+}
+
+body.application-donor-page .footer-logo {
+    width: 30px;
+    height: 30px;
+}
+
+/* Стили для секции выбора больниц */
+.hospitals-section {
+    padding: 80px 0;
+    background-color: var(--white);
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.hospitals-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.hospital-button-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Улучшенная иконка больницы */
+.hospital-icon {
+    font-size: 72px;
+    line-height: 1;
+    display: block;
+    text-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+    transform: scale(1.1);
+}
+
+.hospital-button {
+    min-width: 200px;
+    padding: 30px 50px;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--white);
+    background-color: var(--primary-blue);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0.85;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.hospital-button:hover {
+    opacity: 1;
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    background-color: var(--red);
+}
+
+.hospital-button:active {
+    transform: translateY(-2px);
+}
+
+/* Стили для секции календаря и регистрации */
+.applications-results {
+    padding: 40px 0;
+    background-color: var(--light-blue);
+    min-height: calc(100vh - 200px);
+}
+
+.calendar-registration-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+/* Календарь месяцев слева */
+.calendar-months-sidebar {
+    background-color: var(--white);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+}
+
+.calendar-sidebar-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--dark-blue);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.months-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.month-item {
+    padding: 12px 15px;
+    background-color: var(--light-gray);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    color: var(--gray);
+    text-align: center;
+    opacity: 0.6;
+}
+
+.month-item:hover {
+    opacity: 0.8;
+    background-color: #d5dbdb;
+}
+
+.month-item.active {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    opacity: 1;
+    font-weight: 600;
+}
+
+/* Контейнер для дней месяца */
+.days-container {
+    margin-top: 20px;
+}
+
+.month-days-header {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--dark-blue);
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.day-cell {
+    padding: 10px;
+    text-align: center;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    background-color: var(--light-gray);
+    color: var(--dark-blue);
+    opacity: 0.7;
+}
+
+.day-cell.empty {
+    visibility: hidden;
+}
+
+.day-cell:hover:not(.disabled):not(.empty) {
+    opacity: 0.9;
+    background-color: #d5dbdb;
+}
+
+.day-cell.active {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    opacity: 1;
+    font-weight: 600;
+}
+
+.day-cell.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background-color: #ecf0f1;
+}
+
+/* Форма регистрации справа */
+.registration-form-sidebar {
+    background-color: var(--white);
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.registration-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--dark-blue);
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.no-date-selected {
+    text-align: center;
+    color: var(--gray);
+    font-size: 16px;
+    padding: 40px;
+}
+
+.time-slots-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.time-slot {
+    padding: 15px 20px;
+    background-color: var(--light-gray);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--dark-blue);
+    text-align: center;
+    opacity: 0.7;
+    border: 2px solid transparent;
+}
+
+.time-slot:hover {
+    opacity: 0.9;
+    background-color: #d5dbdb;
+    border-color: var(--primary-blue);
+}
+
+.time-slot.active {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    opacity: 1;
+    border-color: var(--primary-blue);
+    font-weight: 600;
+}
+
+.registration-actions {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.submit-registration-button {
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--white);
+    background-color: var(--red);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.submit-registration-button:hover {
+    background-color: #c0392b;
+}
+
+.back-button-container {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--white);
+    background-color: var(--red);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.back-button:hover {
+    background-color: #c0392b;
+}
+
+.error-message {
+    text-align: center;
+    padding: 40px;
+    background-color: var(--white);
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.error-message h2 {
+    color: var(--red);
+    margin-bottom: 20px;
+}
+
+.error-message p {
+    color: var(--gray);
+    margin-bottom: 30px;
+}
+
+/* Модальное окно успешной записи */
+.success-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.success-modal-content {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 20px;
+    padding: 50px 40px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.success-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 32px;
+    color: var(--gray);
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.3s;
+}
+
+.success-modal-close:hover {
+    color: var(--red);
+}
+
+.success-modal-emoji {
+    font-size: 80px;
+    margin-bottom: 10px;
+    animation: bounce 1s ease infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.success-modal-emoji-small {
+    font-size: 40px;
+    margin-bottom: 20px;
+    animation: pulse 1.5s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.success-modal-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--dark-blue);
+    margin-bottom: 15px;
+}
+
+.success-modal-message {
+    font-size: 20px;
+    color: var(--primary-blue);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.success-modal-submessage {
+    font-size: 18px;
+    color: var(--gray);
+    margin-bottom: 30px;
+}
+
+.success-modal-info {
+    background-color: var(--light-blue);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.success-info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(74, 144, 226, 0.2);
+}
+
+.success-info-item:last-child {
+    border-bottom: none;
+}
+
+.success-info-label {
+    font-size: 16px;
+    color: var(--dark-blue);
+    font-weight: 500;
+}
+
+.success-info-value {
+    font-size: 16px;
+    color: var(--primary-blue);
+    font-weight: 600;
+}
+
+.success-modal-button {
+    padding: 15px 50px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--white);
+    background: linear-gradient(135deg, var(--red) 0%, #c0392b 100%);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+}
+
+.success-modal-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+    background: linear-gradient(135deg, #c0392b 0%, var(--red) 100%);
+}
+
+.success-modal-button:active {
+    transform: translateY(0);
+}
+
+/* Адаптивность */
+@media (max-width: 968px) {
+    .calendar-registration-container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .calendar-months-sidebar {
+        position: relative;
+        top: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .hospitals-buttons {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .hospital-button-wrapper {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .hospital-button {
+        width: 100%;
+    }
+    
+    .hospital-icon {
+        font-size: 56px;
+    }
+    
+    .days-grid {
+        gap: 3px;
+    }
+    
+    .day-cell {
+        padding: 8px;
+        font-size: 12px;
+    }
+    
+    .time-slot {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+    
+    .success-modal-content {
+        padding: 40px 30px;
+        max-width: 90%;
+    }
+    
+    .success-modal-emoji {
+        font-size: 60px;
+    }
+    
+    .success-modal-emoji-small {
+        font-size: 30px;
+    }
+    
+    .success-modal-title {
+        font-size: 24px;
+    }
+    
+    .success-modal-message {
+        font-size: 18px;
+    }
+    
+    .success-modal-submessage {
+        font-size: 16px;
+    }
+}
