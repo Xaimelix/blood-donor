@@ -2,93 +2,49 @@
 
 {% block title %}Заявка на донацию{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/application_donor.css">
+<script src="/static/js/application_donor.js" defer></script>
+{% endblock %}
+
 {% block content %}
 <section class="page-hero">
     <div class="container">
         <div class="page-hero-logo-container">
             <img src="/static/images/logo_main.png" alt="DonorConnect" class="page-hero-logo">
         </div>
-        <h1 class="page-title">Заявка на донацию</h1>
-        <p class="page-subtitle">Заполните форму для создания заявки на донорство крови</p>
     </div>
 </section>
 
-<section class="auth-section">
+<section class="hospitals-section" id="hospitals-section">
     <div class="container">
-        <div class="auth-card" style="max-width: 800px; margin: 0 auto;">
-            <div class="auth-logo-container">
-                <img src="/static/images/logo_main.png" alt="DonorConnect" class="auth-logo">
-            </div>
-
-            <h2>Форма заявки на донацию</h2>
-            <p>Заполните все поля для создания заявки. После отправки врач свяжется с вами.</p>
-
-            {% if error %}
-            <div class="auth-alert error">{{ error }}</div>
-            {% endif %}
-
-            {% if success %}
-            <div class="auth-alert" style="background-color: #4caf50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
-                {{ success }}
-            </div>
-            {% endif %}
-
-            <form action="/application_donor" method="post" class="auth-form" id="applicationForm">
-                <div class="form-group">
-                    <label for="donor_id">ID донора</label>
-                    <input type="number" id="donor_id" name="donor_id" {% if donor_id %}value="{{ donor_id }}"{% endif %} required>
-                    <small>Введите ваш ID донора</small>
-                </div>
-                <div class="form-group">
-                    <label for="doctor_id">Врач</label>
-                    <select id="doctor_id" name="doctor_id" required>
-                        <option value="" disabled selected>Выберите врача</option>
-                        {% if doctors %}
-                            {% for doctor in doctors %}
-                                <option value="{{ doctor.id }}">{{ doctor.name }} - {{ doctor.specialization }}</option>
-                            {% endfor %}
-                        {% endif %}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="place_id">Место проведения донации</label>
-                    <select id="place_id" name="place_id" required>
-                        <option value="" disabled selected>Выберите место</option>
-                        {% if places %}
-                            {% for place in places %}
-                                <option value="{{ place.id }}">{{ place.name }} - {{ place.address }}, {{ place.city }}</option>
-                            {% endfor %}
-                        {% endif %}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="date">Дата донации</label>
-                    <input type="date" id="date" name="date" required>
-                </div>
-                <div class="form-group">
-                    <label for="time">Время донации</label>
-                    <input type="time" id="time" name="time" required>
-                </div>
-                <div class="form-group">
-                    <label for="status">Статус заявки</label>
-                    <select id="status" name="status" required>
-                        <option value="" disabled selected>Выберите статус</option>
-                        <option value="pending">Ожидает подтверждения</option>
-                        <option value="approved">Одобрена</option>
-                        <option value="completed">Завершена</option>
-                        <option value="cancelled">Отменена</option>
-                    </select>
-                </div>
-                <button type="submit" class="submit-button">Отправить заявку</button>
-            </form>
+        <div class="hospitals-buttons" id="hospitals-buttons">
+            <!-- Кнопки больниц будут загружены динамически через JavaScript -->
         </div>
     </div>
 </section>
 
-{% block extra_scripts %}
-<script>
-    // Устанавливаем минимальную дату как сегодня
-    document.getElementById('date').min = new Date().toISOString().split('T')[0];
-</script>
-{% endblock %}
+<section class="applications-results" id="applications-results" style="display: none;">
+    <div class="container">
+        <div class="results-content" id="results-content">
+            <!-- Результаты будут вставлены здесь через JavaScript -->
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно успешной записи -->
+<div id="success-modal" class="success-modal">
+    <div class="success-modal-content">
+        <span id="success-modal-close" class="success-modal-close">&times;</span>
+        <div class="success-modal-emoji">✅</div>
+        <h2 class="success-modal-title">Успешно!</h2>
+        <p class="success-modal-message">Вы успешно записались на донацию</p>
+        <p class="success-modal-submessage">Детали вашей записи:</p>
+        <div id="success-modal-info" class="success-modal-info">
+            <!-- Информация о записи будет добавлена через JavaScript -->
+        </div>
+        <button id="success-modal-button" class="success-modal-button">Отлично</button>
+    </div>
+</div>
+
 {% endblock %}

@@ -30,6 +30,7 @@
             {% endif %}
 
             <form action="/doctors/login" method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" placeholder="doctor@example.com" {% if email %}value="{{ email }}"{% endif %} required>

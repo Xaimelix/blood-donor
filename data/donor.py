@@ -1,7 +1,6 @@
 # data/donor.py UNIFIED WITH USER MODEL
 from datetime import date
-from typing import Optional
-from sqlalchemy import String, Date, Integer, ForeignKey
+from sqlalchemy import String, Date
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db_session import SqlAlchemyBase
@@ -21,4 +20,9 @@ class Donor(SqlAlchemyBase):
     
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password, password)
+    
+    @property
+    def role(self) -> str:
+        """Возвращает роль пользователя"""
+        return "donor"
 

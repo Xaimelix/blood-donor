@@ -4,7 +4,13 @@ from dotenv import load_dotenv
 import os
 import json
 
-load_dotenv("config.env")
+# Загружаем переменные окружения из config.env, если файл существует
+# В Docker переменные окружения должны быть установлены напрямую
+if os.path.exists("config.env"):
+    load_dotenv("config.env")
+else:
+    # В Docker или production используем переменные окружения напрямую
+    load_dotenv(override=False)
 
 
 def send_sms(phone_number: str, message: str, planned_at: int):

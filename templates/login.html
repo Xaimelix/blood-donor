@@ -30,6 +30,7 @@
             {% endif %}
 
             <form action="/login" method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="form-group">
                     <label for="phone_number">Номер телефона</label>
                     <input type="text" id="phone_number" name="phone_number" {% if phone_number %}value="{{ phone_number }}"{% endif %} required>

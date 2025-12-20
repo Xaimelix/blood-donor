@@ -3,13 +3,6 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, EmailStr
 
-from data.user import Gender
-
-
-class DonorCreate(BaseModel):
-    phone_number: str = Field(..., min_length=5, max_length=32)
-    gender: Gender = Field(..., description="Пол: male, female, other")
-    birth_date: date = Field(..., description="Дата рождения (YYYY-MM-DD)")
 
 
 class DonorResponse(BaseModel):
@@ -39,24 +32,6 @@ class NotificationResponse(BaseModel):
     phone_number: str
     transport_response: dict
 
-# UserCreate and UserResponse are not used in the project, saved for legacy support
-class UserCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=128, description="Имя пользователя")
-    gender: Gender = Field(..., description="Пол: male, female, other")
-    birth_date: date = Field(..., description="Дата рождения (YYYY-MM-DD)")
-    phone_number: str = Field(..., min_length=5, max_length=32, description="Номер телефона")
-
-
-class UserResponse(BaseModel):
-    id: int
-    name: str
-    gender: str
-    birth_date: date
-    phone_number: str
-
-    class Config:
-        from_attributes = True
-
 
 class SupportRequestCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=128, description="Имя отправителя")
@@ -82,8 +57,8 @@ class DoctorCreate(BaseModel):
     email: EmailStr = Field(..., description="Email адрес врача (уникальный)")
     phone_number: str = Field(..., min_length=5, max_length=32, description="Номер телефона")
     specialization: str = Field(..., min_length=1, max_length=128, description="Специализация врача")
-    password: str = Field(..., min_length=6, description="Пароль для аутентификации (минимум 6 символов)")
     place_id: int = Field(..., description="ID места донации (больницы), к которому привязан врач")
+    password: str = Field(..., min_length=6, description="Пароль для аутентификации (минимум 6 символов)")
 
 
 class DoctorResponse(BaseModel):
@@ -104,23 +79,25 @@ class DoctorUpdate(BaseModel):
     phone_number: Optional[str] = Field(None, min_length=5, max_length=32, description="Номер телефона")
     specialization: Optional[str] = Field(None, min_length=1, max_length=128, description="Специализация врача")
     email: Optional[EmailStr] = Field(None, description="Email адрес врача (уникальный)")
-    password: Optional[str] = Field(None, min_length=6, description="Новый пароль (минимум 6 символов)")
     place_id: Optional[int] = Field(None, description="ID места донации (больницы), к которому привязан врач")
+    password: Optional[str] = Field(None, min_length=6, description="Новый пароль (минимум 6 символов)")
 
 
 class ApplicationCreate(BaseModel):
-    status: str = Field(..., min_length=1, max_length=128, description="Статус заявки")
     place_id: int = Field(..., description="ID места проведения донации")
+    status: str = Field(..., min_length=1, max_length=128, description="Статус заявки")
     date: datetime = Field(..., description="Дата донации")
     time: datetime = Field(..., description="Время донации")
+    type: str = Field(..., min_length=1, max_length=128, description="Тип донации: плазма, кровь, плазма+кровь")
 
 
 class ApplicationResponse(BaseModel):
     id: int
-    status: str
     place_id: int
+    status: str
     date: datetime
     time: datetime
+    type: str
     created_at: datetime
 
     class Config:
@@ -128,37 +105,43 @@ class ApplicationResponse(BaseModel):
 
 
 class ApplicationUpdate(BaseModel):
-    status: Optional[str] = Field(None, min_length=1, max_length=128, description="Статус заявки")
     place_id: Optional[int] = Field(None, description="ID места проведения донации")
+    status: Optional[str] = Field(None, min_length=1, max_length=128, description="Статус заявки")
     date: Optional[datetime] = Field(None, description="Дата донации")
     time: Optional[datetime] = Field(None, description="Время донации")
+    type: Optional[str] = Field(None, min_length=1, max_length=128, description="Тип донации: плазма, кровь, плазма+кровь")
 
 
-class TelegramBridgeCreate(BaseModel):
-    telegram_id: int = Field(..., description="Telegram ID пользователя")
-    donor_id: Optional[int] = Field(None, description="ID донора (опционально)")
+class ApplicationToDonorCreate(BaseModel):
+    application_id: int = Field(..., description="ID заявки (слота)")
+    donor_id: int = Field(..., description="ID донора")
+    status: str = Field(..., min_length=1, max_length=128, description="Статус записи")
 
 
-class TelegramBridgeResponse(BaseModel):
-    telegram_id: int
-    donor_id: Optional[int]
+class ApplicationToDonorResponse(BaseModel):
+    id: int
+    application_id: int
+    donor_id: int
+    status: str
     created_at: datetime
 
     class Config:
         from_attributes = True
 
 
-class TelegramBridgeUpdate(BaseModel):
-    donor_id: Optional[int] = Field(None, description="ID донора (опционально)")
+class ApplicationToDonorUpdate(BaseModel):
+    status: Optional[str] = Field(None, min_length=1, max_length=128, description="Статус записи")
 
 
 class PlaceCreate(BaseModel):
+    """Схема создания места донации"""
     name: str = Field(..., min_length=1, max_length=128, description="Название места донации")
     address: str = Field(..., min_length=1, max_length=128, description="Адрес места донации")
     city: str = Field(..., min_length=1, max_length=128, description="Город")
 
 
 class PlaceResponse(BaseModel):
+    """Схема ответа для места донации"""
     id: int
     name: str
     address: str
@@ -169,8 +152,29 @@ class PlaceResponse(BaseModel):
 
 
 class PlaceUpdate(BaseModel):
+    """Схема обновления места донации"""
     name: Optional[str] = Field(None, min_length=1, max_length=128, description="Название места донации")
     address: Optional[str] = Field(None, min_length=1, max_length=128, description="Адрес места донации")
     city: Optional[str] = Field(None, min_length=1, max_length=128, description="Город")
 
+
+class TelegramBridgeCreate(BaseModel):
+    """Схема создания связки Telegram"""
+    telegram_id: int = Field(..., description="ID пользователя в Telegram")
+    donor_id: Optional[int] = Field(None, description="ID донора (опционально)")
+
+
+class TelegramBridgeResponse(BaseModel):
+    """Схема ответа для связки Telegram"""
+    telegram_id: int
+    donor_id: Optional[int]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TelegramBridgeUpdate(BaseModel):
+    """Схема обновления связки Telegram"""
+    donor_id: Optional[int] = Field(None, description="ID донора (может быть None для отвязки)")
 

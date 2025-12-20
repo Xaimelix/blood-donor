@@ -41,22 +41,28 @@ def create_application(
 ):
     """Создать новую заявку на донорство"""
     try:
-        logger.info(f"Creating application with place_id={payload.place_id}, status={payload.status}")
+        logger.info(f"Creating application for place_id={payload.place_id}")
         
         # Проверяем существование места
         _verify_place_exists(session, payload.place_id)
         
         application = Application(
-            status=payload.status,
             place_id=payload.place_id,
+            status=payload.status,
             date=payload.date,
-            time=payload.time
+            time=payload.time,
+            type=payload.type
         )
+        
+        # Логирование для отладки
+        logger.info(f"Creating application with date={payload.date}, time={payload.time}")
         
         session.add(application)
         session.commit()
         session.refresh(application)
-        logger.info(f"Application created: id={application.id}")
+        
+        # Логирование после сохранения
+        logger.info(f"Application created: id={application.id}, date={application.date}, time={application.time}")
         return ApplicationResponse.model_validate(application)
     except HTTPException:
         raise
@@ -84,6 +90,7 @@ def list_applications(session: Session = Depends(get_db_session)):
         )
 
 
+# Важно: более специфичные роуты должны быть определены ПЕРЕД общими параметризованными роутами
 @router.get("/place/{place_id}", response_model=List[ApplicationResponse])
 def get_applications_by_place(
     place_id: int,
@@ -99,24 +106,6 @@ def get_applications_by_place(
         raise
     except Exception as e:
         logger.error(f"Error getting applications by place: {str(e)}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
-
-
-@router.get("/status/{status}", response_model=List[ApplicationResponse])
-def get_applications_by_status(
-    status: str,
-    session: Session = Depends(get_db_session)
-):
-    """Получить все заявки с определенным статусом"""
-    try:
-        applications = session.query(Application).filter(Application.status == status).all()
-        logger.info(f"Applications found with status '{status}': {len(applications)}")
-        return [ApplicationResponse.model_validate(app) for app in applications]
-    except Exception as e:
-        logger.error(f"Error getting applications by status: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
@@ -155,10 +144,11 @@ def update_application(
         
         # Проверяем, что хотя бы одно поле обновляется
         has_updates = any([
-            payload.status is not None,
             payload.place_id is not None,
+            payload.status is not None,
             payload.date is not None,
-            payload.time is not None
+            payload.time is not None,
+            payload.type is not None
         ])
         
         if not has_updates:
@@ -168,18 +158,21 @@ def update_application(
             )
         
         # Обновляем поля, если они предоставлены
-        if payload.status is not None:
-            application.status = payload.status
-        
         if payload.place_id is not None:
             _verify_place_exists(session, payload.place_id)
             application.place_id = payload.place_id
+        
+        if payload.status is not None:
+            application.status = payload.status
         
         if payload.date is not None:
             application.date = payload.date
         
         if payload.time is not None:
             application.time = payload.time
+        
+        if payload.type is not None:
+            application.type = payload.type
         
         session.commit()
         session.refresh(application)
@@ -218,3 +211,39 @@ def delete_application(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
         )
+
+@router.get("/date/{date}", response_model=List[ApplicationResponse])
+def get_applications_by_date(date: str, session: Session = Depends(get_db_session)):
+    """Получить заявки по дате"""
+    try:
+        from datetime import datetime, timedelta
+        from sqlalchemy import func
+
+        # Парсим только дату (yyyy-mm-dd)
+        date_obj = datetime.strptime(date, "%Y-%m-%d").date()
+        
+        # Фильтруем заявки по дате (сравниваем только дату, без времени)
+        # Используем func.date() для извлечения даты из datetime поля
+        applications = session.query(Application).filter(
+            func.date(Application.date) == date_obj
+        ).all()
+        
+        # Логирование для отладки
+        logger.info(f"Searching applications for date {date} (date_obj: {date_obj})")
+        logger.info(f"Found {len(applications)} applications")
+        for app in applications:
+            logger.debug(f"Application ID {app.id}: date={app.date}, time={app.time}")
+        return [ApplicationResponse.model_validate(app) for app in applications]
+    except ValueError as e:
+        logger.error(f"Invalid date format: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid date format. Expected yyyy-mm-dd, got: {date}"
+        )
+    except Exception as e:
+        logger.error(f"Error getting applications by date: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+    

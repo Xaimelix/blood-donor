@@ -30,6 +30,7 @@
             {% endif %}
 
             <form action="/register" method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="form-group">
                     <label for="password">Пароль</label>
                     <input type="password" id="password" name="password" minlength="6" required>
