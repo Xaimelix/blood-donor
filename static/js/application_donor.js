@@ -3,21 +3,81 @@ let selectedPlaceId = null;
 let selectedPlaceData = null;
 let selectedDate = null;
 let selectedTime = null;
+let availableApplications = []; // Список доступных слотов
 
 // Ждем загрузки DOM
 document.addEventListener('DOMContentLoaded', function() {
-    const hospitalButtons = document.querySelectorAll('.hospital-button');
     const hospitalsSection = document.getElementById('hospitals-section');
     const applicationsResults = document.getElementById('applications-results');
     const backToHospitalsBtn = document.getElementById('back-to-hospitals-btn');
+    const hospitalsButtonsContainer = document.getElementById('hospitals-buttons');
 
-    // Обработчик клика на кнопки больниц
-    hospitalButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const placeId = this.getAttribute('data-place-id');
-            loadApplicationsByPlace(placeId);
-        });
-    });
+    // Загружаем список больниц при загрузке страницы
+    loadPlacesList();
+
+    // Функция для загрузки списка больниц
+    function loadPlacesList() {
+        const url = baseurl + '/places/';
+        
+        fetch(url, {
+            method: 'GET',
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Ошибка при получении списка больниц');
+                }
+                return response.json();
+            })
+            .then(places => {
+                console.log('Загружены больницы:', places);
+                
+                // Очищаем контейнер
+                if (hospitalsButtonsContainer) {
+                    hospitalsButtonsContainer.innerHTML = '';
+                    
+                    // Создаем кнопки для каждой больницы
+                    places.forEach(place => {
+                        const buttonWrapper = document.createElement('div');
+                        buttonWrapper.className = 'hospital-button-wrapper';
+                        
+                        const icon = document.createElement('div');
+                        icon.className = 'hospital-icon';
+                        icon.textContent = '🏥';
+                        
+                        const button = document.createElement('button');
+                        button.className = 'hospital-button';
+                        button.setAttribute('data-place-id', place.id);
+                        button.textContent = place.name;
+                        
+                        // Добавляем обработчик клика
+                        button.addEventListener('click', function() {
+                            const placeId = this.getAttribute('data-place-id');
+                            loadApplicationsByPlace(placeId);
+                        });
+                        
+                        buttonWrapper.appendChild(icon);
+                        buttonWrapper.appendChild(button);
+                        hospitalsButtonsContainer.appendChild(buttonWrapper);
+                    });
+                    
+                    // Если больниц нет, показываем сообщение
+                    if (places.length === 0) {
+                        const noPlacesMessage = document.createElement('p');
+                        noPlacesMessage.textContent = 'Больницы не найдены';
+                        noPlacesMessage.style.textAlign = 'center';
+                        noPlacesMessage.style.padding = '40px';
+                        noPlacesMessage.style.color = 'var(--gray)';
+                        hospitalsButtonsContainer.appendChild(noPlacesMessage);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при загрузке списка больниц:', error);
+                if (hospitalsButtonsContainer) {
+                    hospitalsButtonsContainer.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--red);">Ошибка при загрузке списка больниц. Попробуйте обновить страницу.</p>';
+                }
+            });
+    }
 
     // Обработчик кнопки "Назад к выбору больницы"
     if (backToHospitalsBtn) {
@@ -47,6 +107,9 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .then(data => {
                 console.log('Заявки для места ' + placeId + ':', data);
+                
+                // Сохраняем доступные слоты
+                availableApplications = data;
                 
                 // Сохраняем данные места и заявки в JSON (localStorage)
                 selectedPlaceId = placeId;
@@ -284,51 +347,58 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Формируем дату и время в ISO формате
-        const dateTime = new Date(selectedDate);
-        dateTime.setHours(selectedTime, 0, 0, 0);
+        // Формируем дату и время для сравнения
+        const selectedDateTime = new Date(selectedDate);
+        selectedDateTime.setHours(selectedTime, 0, 0, 0);
         
-        const dateISO = dateTime.toISOString().split('T')[0] + 'T00:00:00Z';
-        const timeISO = dateTime.toISOString();
+        // Находим соответствующий Application из загруженных слотов
+        const matchingApplication = availableApplications.find(app => {
+            // Получаем дату и время из Application
+            const appDate = new Date(app.date);
+            const appTime = new Date(app.time);
+            
+            // Сравниваем даты (только год, месяц, день)
+            const appDateOnly = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
+            const selectedDateOnly = new Date(selectedDateTime.getFullYear(), selectedDateTime.getMonth(), selectedDateTime.getDate());
+            
+            // Сравниваем время (только часы и минуты)
+            const appHour = appTime.getHours();
+            const selectedHour = selectedDateTime.getHours();
+            
+            // Проверяем, что place_id совпадает, даты совпадают и время совпадает
+            return app.place_id === parseInt(selectedPlaceId) &&
+                   appDateOnly.getTime() === selectedDateOnly.getTime() &&
+                   appHour === selectedHour;
+        });
         
-        // Данные для отправки
-        const registrationData = {
-            place_id: parseInt(selectedPlaceId),
-            status: 'открыта',
-            date: dateISO,
-            time: timeISO,
-            type: 'кровь'
-        };
-        
-        // Обновляем JSON данные пользователя
-        if (selectedPlaceData) {
-            selectedPlaceData.selected_date = dateISO;
-            selectedPlaceData.selected_time = timeISO;
-            selectedPlaceData.registration_data = registrationData;
-            localStorage.setItem('selectedHospital', JSON.stringify(selectedPlaceData));
+        if (!matchingApplication) {
+            alert('Не найден доступный слот для выбранной даты и времени. Пожалуйста, выберите другой слот.');
+            return;
         }
         
-        // Формируем URL для POST запроса
-        const url = baseurl + '/' + 'applications' + '/' + '';
+        console.log('Найден слот для записи:', matchingApplication);
+        
+        // Формируем URL для POST запроса на новый endpoint
+        const url = baseurl + '/applications-to-donors/register/' + matchingApplication.id;
         
         fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(registrationData)
+            credentials: 'include' // Важно: включаем cookies для передачи сессии
         })
             .then(response => {
                 if (!response.ok) {
                     return response.json().then(err => {
-                        throw new Error(err.detail || 'Ошибка при создании заявки');
+                        throw new Error(err.detail || 'Ошибка при записи на слот');
                     });
                 }
                 return response.json();
             })
             .then(data => {
-                console.log('Заявка создана:', data);
-                showSuccessModal(dateTime);
+                console.log('Запись на слот создана:', data);
+                showSuccessModal(selectedDateTime);
             })
             .catch(error => {
                 console.error('Ошибка:', error);
@@ -428,7 +498,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const modal = document.getElementById('success-modal');
         const modalInfo = document.getElementById('success-modal-info');
         const modalEmoji = modal?.querySelector('.success-modal-emoji');
-        const modalEmojiSmall = modal?.querySelector('.success-modal-emoji-small');
         const modalTitle = modal?.querySelector('.success-modal-title');
         const modalMessage = modal?.querySelector('.success-modal-message');
         const modalSubmessage = modal?.querySelector('.success-modal-submessage');
@@ -442,7 +511,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Изменяем содержимое для ошибки
         if (modalEmoji) modalEmoji.textContent = '⚠️';
-        if (modalEmojiSmall) modalEmojiSmall.textContent = '';
         if (modalTitle) modalTitle.textContent = 'Ошибка';
         if (modalMessage) modalMessage.textContent = 'Не удалось создать заявку';
         if (modalSubmessage) modalSubmessage.textContent = errorMessage;
