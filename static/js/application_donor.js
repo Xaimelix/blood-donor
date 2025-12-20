@@ -602,8 +602,22 @@ document.addEventListener('DOMContentLoaded', function() {
         const modalInfo = document.getElementById('success-modal-info');
         const modalButton = document.getElementById('success-modal-button');
         const modalClose = document.getElementById('success-modal-close');
+        const modalEmoji = modal?.querySelector('.success-modal-emoji');
+        const modalTitle = modal?.querySelector('.success-modal-title');
+        const modalMessage = modal?.querySelector('.success-modal-message');
+        const modalSubmessage = modal?.querySelector('.success-modal-submessage');
         
-        if (!modal) return;
+        if (!modal) {
+            console.error('Модальное окно success-modal не найдено');
+            alert('Запись успешно создана!');
+            return;
+        }
+        
+        // Восстанавливаем содержимое для успешной записи (на случай если ранее показывалась ошибка)
+        if (modalEmoji) modalEmoji.textContent = '✅';
+        if (modalTitle) modalTitle.textContent = 'Успешно!';
+        if (modalMessage) modalMessage.textContent = 'Вы успешно записались на донацию';
+        if (modalSubmessage) modalSubmessage.textContent = 'Детали вашей записи:';
         
         // Форматируем дату и время для отображения
         const dateStr = formatDateLong(dateTime);
