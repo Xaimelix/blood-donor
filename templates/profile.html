@@ -58,5 +58,19 @@
         </div>
     </div>
 </section>
+
+{% block extra_scripts %}
+<script>
+// Сохраняем donor_id в localStorage при загрузке страницы профиля
+document.addEventListener('DOMContentLoaded', function() {
+    // Получаем donor_id из переменной шаблона Jinja2
+    const donorId = parseInt('{{ donor_id }}', 10); // Преобразуем в число из строки в которую записыватся переменная из Jinja2
+    if (donorId && !isNaN(donorId)) {
+        localStorage.setItem('donor_id', String(donorId));
+        console.log('donor_id сохранен в localStorage:', donorId);
+    }
+});
+</script>
+{% endblock %}
 {% endblock %}
 

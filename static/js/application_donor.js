@@ -9,7 +9,6 @@ let availableApplications = []; // Список доступных слотов
 document.addEventListener('DOMContentLoaded', function() {
     const hospitalsSection = document.getElementById('hospitals-section');
     const applicationsResults = document.getElementById('applications-results');
-    const backToHospitalsBtn = document.getElementById('back-to-hospitals-btn');
     const hospitalsButtonsContainer = document.getElementById('hospitals-buttons');
 
     // Загружаем список больниц при загрузке страницы
@@ -17,6 +16,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Функция для загрузки списка больниц
     function loadPlacesList() {
+        // Проверяем наличие контейнера
+        if (!hospitalsButtonsContainer) {
+            console.error('Контейнер hospitals-buttons не найден на странице');
+            return;
+        }
+        
         const url = baseurl + '/places/';
         
         fetch(url, {
@@ -31,70 +36,79 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(places => {
                 console.log('Загружены больницы:', places);
                 
+                // Проверяем, что ответ - массив
+                if (!Array.isArray(places)) {
+                    throw new Error('Некорректный формат ответа от сервера');
+                }
+                
                 // Очищаем контейнер
-                if (hospitalsButtonsContainer) {
-                    hospitalsButtonsContainer.innerHTML = '';
+                hospitalsButtonsContainer.innerHTML = '';
+                
+                // Создаем кнопки для каждой больницы
+                places.forEach(place => {
+                    // Валидация данных больницы
+                    if (!place || typeof place.id === 'undefined' || !place.name) {
+                        console.warn('Пропущена больница с некорректными данными:', place);
+                        return;
+                    }
                     
-                    // Создаем кнопки для каждой больницы
-                    places.forEach(place => {
-                        const buttonWrapper = document.createElement('div');
-                        buttonWrapper.className = 'hospital-button-wrapper';
-                        
-                        const icon = document.createElement('div');
-                        icon.className = 'hospital-icon';
-                        icon.textContent = '🏥';
-                        
-                        const button = document.createElement('button');
-                        button.className = 'hospital-button';
-                        button.setAttribute('data-place-id', place.id);
-                        button.textContent = place.name;
-                        
-                        // Добавляем обработчик клика
-                        button.addEventListener('click', function() {
-                            const placeId = this.getAttribute('data-place-id');
+                    // Создаем обертку для кнопки
+                    const buttonWrapper = document.createElement('div');
+                    buttonWrapper.className = 'hospital-button-wrapper';
+                    
+                    // Создаем иконку больницы
+                    const icon = document.createElement('div');
+                    icon.className = 'hospital-icon';
+                    icon.textContent = '🏥';
+                    icon.setAttribute('aria-hidden', 'true'); // Для доступности
+                    
+                    // Создаем кнопку
+                    const button = document.createElement('button');
+                    button.className = 'hospital-button';
+                    button.setAttribute('data-place-id', place.id);
+                    button.setAttribute('type', 'button'); // Явно указываем тип кнопки
+                    button.textContent = place.name;
+                    
+                    // Добавляем обработчик клика
+                    button.addEventListener('click', function() {
+                        const placeId = this.getAttribute('data-place-id');
+                        if (placeId) {
                             loadApplicationsByPlace(placeId);
-                        });
-                        
-                        buttonWrapper.appendChild(icon);
-                        buttonWrapper.appendChild(button);
-                        hospitalsButtonsContainer.appendChild(buttonWrapper);
+                        }
                     });
                     
-                    // Если больниц нет, показываем сообщение
-                    if (places.length === 0) {
-                        const noPlacesMessage = document.createElement('p');
-                        noPlacesMessage.textContent = 'Больницы не найдены';
-                        noPlacesMessage.style.textAlign = 'center';
-                        noPlacesMessage.style.padding = '40px';
-                        noPlacesMessage.style.color = 'var(--gray)';
-                        hospitalsButtonsContainer.appendChild(noPlacesMessage);
-                    }
+                    // Собираем структуру: wrapper -> icon + button
+                    buttonWrapper.appendChild(icon);
+                    buttonWrapper.appendChild(button);
+                    hospitalsButtonsContainer.appendChild(buttonWrapper);
+                });
+                
+                // Если больниц нет, показываем сообщение
+                if (places.length === 0) {
+                    const noPlacesMessage = document.createElement('p');
+                    noPlacesMessage.textContent = 'Больницы не найдены';
+                    noPlacesMessage.style.textAlign = 'center';
+                    noPlacesMessage.style.padding = '40px';
+                    noPlacesMessage.style.color = 'var(--gray)';
+                    hospitalsButtonsContainer.appendChild(noPlacesMessage);
                 }
             })
             .catch(error => {
                 console.error('Ошибка при загрузке списка больниц:', error);
-                if (hospitalsButtonsContainer) {
-                    hospitalsButtonsContainer.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--red);">Ошибка при загрузке списка больниц. Попробуйте обновить страницу.</p>';
-                }
+                hospitalsButtonsContainer.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--red);">Ошибка при загрузке списка больниц. Попробуйте обновить страницу.</p>';
             });
     }
 
-    // Обработчик кнопки "Назад к выбору больницы"
-    if (backToHospitalsBtn) {
-        backToHospitalsBtn.addEventListener('click', function() {
-            hospitalsSection.style.display = 'block';
-            applicationsResults.style.display = 'none';
-            selectedPlaceId = null;
-            selectedPlaceData = null;
-            selectedDate = null;
-            selectedTime = null;
-        });
-    }
+    // Обработчик кнопки "Назад к выбору больницы" устанавливается в createCalendarAndFormStructure()
 
     // Функция для загрузки заявок по месту
+    // Вызывается при клике на кнопку больницы
     function loadApplicationsByPlace(placeId) {
-        // Формируем URL правильно
-        const url = baseurl + '/' + 'applications' + '/' + 'place' + '/' + placeId;
+        console.log('Загрузка заявок для больницы с ID:', placeId);
+        
+        // Формируем URL для получения заявок конкретной больницы
+        // Endpoint: GET /applications/place/{place_id}
+        const url = baseurl + '/applications/place/' + placeId;
         
         fetch(url, {
             method: 'GET',
@@ -108,10 +122,10 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 console.log('Заявки для места ' + placeId + ':', data);
                 
-                // Сохраняем доступные слоты
+                // Сохраняем доступные слоты в глобальную переменную
                 availableApplications = data;
                 
-                // Сохраняем данные места и заявки в JSON (localStorage)
+                // Сохраняем данные места и заявки для дальнейшего использования
                 selectedPlaceId = placeId;
                 selectedPlaceData = {
                     place_id: placeId,
@@ -119,30 +133,133 @@ document.addEventListener('DOMContentLoaded', function() {
                     selected_at: new Date().toISOString()
                 };
                 
-                // Сохраняем в localStorage
+                // Сохраняем в localStorage для возможности восстановления при перезагрузке
                 localStorage.setItem('selectedHospital', JSON.stringify(selectedPlaceData));
                 
+                // Переходим к отображению календаря и формы регистрации
                 displayCalendarAndRegistration(data, placeId);
             })
             .catch(error => {
-                console.error('Ошибка:', error);
+                console.error('Ошибка при загрузке заявок:', error);
                 displayError(error);
             });
     }
 
     // Функция для отображения календаря и формы регистрации
+    // Вызывается после успешной загрузки заявок для выбранной больницы
     function displayCalendarAndRegistration(applications, placeId) {
-        // Скрываем секцию с кнопками
+        console.log('Отображение календаря для больницы', placeId, 'с', applications.length, 'заявками');
+        
+        // Скрываем секцию с кнопками выбора больниц
         hospitalsSection.style.display = 'none';
         
-        // Показываем секцию с результатами
+        // Показываем секцию с календарем и формой регистрации
         applicationsResults.style.display = 'block';
         
-        // Создаем календарь месяцев
+        // Сначала создаем HTML структуру для календаря и формы регистрации
+        createCalendarAndFormStructure();
+        
+        // Затем создаем календарь месяцев (12 месяцев вперед от текущего)
         createMonthsCalendar();
         
-        // Инициализируем форму регистрации
+        // Инициализируем форму регистрации с доступными заявками
         initializeRegistrationForm(applications);
+    }
+    
+    // Функция для создания HTML структуры календаря и формы регистрации
+    function createCalendarAndFormStructure() {
+        const resultsContent = document.getElementById('results-content');
+        if (!resultsContent) {
+            console.error('Контейнер results-content не найден');
+            return;
+        }
+        
+        // Очищаем содержимое
+        resultsContent.innerHTML = '';
+        
+        // Создаем основной контейнер
+        const calendarRegistrationContainer = document.createElement('div');
+        calendarRegistrationContainer.className = 'calendar-registration-container';
+        
+        // Левая колонка - календарь месяцев
+        const calendarMonthsSidebar = document.createElement('div');
+        calendarMonthsSidebar.className = 'calendar-months-sidebar';
+        
+        const calendarSidebarTitle = document.createElement('div');
+        calendarSidebarTitle.className = 'calendar-sidebar-title';
+        calendarSidebarTitle.textContent = 'Выберите месяц';
+        calendarMonthsSidebar.appendChild(calendarSidebarTitle);
+        
+        const monthsList = document.createElement('div');
+        monthsList.id = 'months-list';
+        monthsList.className = 'months-list';
+        calendarMonthsSidebar.appendChild(monthsList);
+        
+        // Контейнер для дней месяца будет создан динамически
+        const daysContainer = document.createElement('div');
+        daysContainer.id = 'days-container';
+        daysContainer.className = 'days-container';
+        calendarMonthsSidebar.appendChild(daysContainer);
+        
+        // Правая колонка - форма регистрации
+        const registrationFormSidebar = document.createElement('div');
+        registrationFormSidebar.className = 'registration-form-sidebar';
+        
+        const registrationTitle = document.createElement('div');
+        registrationTitle.className = 'registration-title';
+        registrationTitle.textContent = 'Запись на донацию';
+        registrationFormSidebar.appendChild(registrationTitle);
+        
+        const selectedDateTitle = document.createElement('div');
+        selectedDateTitle.id = 'selected-date-title';
+        selectedDateTitle.className = 'no-date-selected';
+        selectedDateTitle.textContent = 'Выберите дату в календаре';
+        registrationFormSidebar.appendChild(selectedDateTitle);
+        
+        const timeSlotsContainer = document.createElement('div');
+        timeSlotsContainer.id = 'time-slots-container';
+        timeSlotsContainer.className = 'time-slots-container';
+        registrationFormSidebar.appendChild(timeSlotsContainer);
+        
+        const registrationActions = document.createElement('div');
+        registrationActions.id = 'registration-actions';
+        registrationActions.className = 'registration-actions';
+        registrationActions.style.display = 'none';
+        
+        const submitBtn = document.createElement('button');
+        submitBtn.id = 'submit-registration-btn';
+        submitBtn.className = 'submit-registration-button';
+        submitBtn.textContent = 'Записаться';
+        registrationActions.appendChild(submitBtn);
+        registrationFormSidebar.appendChild(registrationActions);
+        
+        // Кнопка "Назад к выбору больницы"
+        const backButtonContainer = document.createElement('div');
+        backButtonContainer.className = 'back-button-container';
+        
+        const backBtn = document.createElement('button');
+        backBtn.id = 'back-to-hospitals-btn';
+        backBtn.className = 'back-button';
+        backBtn.textContent = '← Назад к выбору больницы';
+        backButtonContainer.appendChild(backBtn);
+        registrationFormSidebar.appendChild(backButtonContainer);
+        
+        // Собираем структуру
+        calendarRegistrationContainer.appendChild(calendarMonthsSidebar);
+        calendarRegistrationContainer.appendChild(registrationFormSidebar);
+        resultsContent.appendChild(calendarRegistrationContainer);
+        
+        // Устанавливаем обработчик кнопки "Назад"
+        if (backBtn) {
+            backBtn.addEventListener('click', function() {
+                hospitalsSection.style.display = 'block';
+                applicationsResults.style.display = 'none';
+                selectedPlaceId = null;
+                selectedPlaceData = null;
+                selectedDate = null;
+                selectedTime = null;
+            });
+        }
     }
 
     // Функция для создания календаря месяцев
@@ -207,18 +324,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         
-        // Находим контейнер для дней или создаем его
-        let daysContainer = document.getElementById('days-container');
+        // Находим контейнер для дней (он должен быть создан в createCalendarAndFormStructure)
+        const daysContainer = document.getElementById('days-container');
         if (!daysContainer) {
-            const monthsList = document.getElementById('months-list');
-            if (monthsList && monthsList.parentNode) {
-                daysContainer = document.createElement('div');
-                daysContainer.id = 'days-container';
-                daysContainer.className = 'days-container';
-                monthsList.parentNode.insertBefore(daysContainer, monthsList.nextSibling);
-            } else {
-                return;
-            }
+            console.error('Контейнер days-container не найден');
+            return;
         }
         
         daysContainer.innerHTML = '';
@@ -282,17 +392,51 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (!selectedDate || !timeSlotsContainer) return;
         
+        // Сбрасываем выбранное время при смене даты
+        selectedTime = null;
+        if (registrationActions) {
+            registrationActions.style.display = 'none';
+        }
+        
         // Обновляем заголовок
         if (selectedDateTitle) {
             const dateStr = formatDateLong(selectedDate);
             selectedDateTitle.textContent = 'Выберите время на ' + dateStr;
+            selectedDateTitle.className = ''; // Убираем класс no-date-selected
         }
         
         // Очищаем контейнер временных слотов
         timeSlotsContainer.innerHTML = '';
         
-        // Создаем временные слоты с 7:00 до 13:00
-        for (let hour = 7; hour <= 13; hour++) {
+        // Фильтруем доступные заявки для выбранной даты
+        const selectedDateOnly = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+        const availableSlotsForDate = availableApplications.filter(app => {
+            const appDate = new Date(app.date);
+            const appDateOnly = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
+            return appDateOnly.getTime() === selectedDateOnly.getTime();
+        });
+        
+        console.log('Доступные слоты для выбранной даты:', availableSlotsForDate);
+        
+        // Если нет доступных слотов, показываем сообщение
+        if (availableSlotsForDate.length === 0) {
+            const noSlotsMessage = document.createElement('div');
+            noSlotsMessage.className = 'no-date-selected';
+            noSlotsMessage.textContent = 'На эту дату нет доступных слотов';
+            timeSlotsContainer.appendChild(noSlotsMessage);
+            return;
+        }
+        
+        // Получаем уникальные часы из доступных заявок
+        const availableHours = new Set();
+        availableSlotsForDate.forEach(app => {
+            const appTime = new Date(app.time);
+            availableHours.add(appTime.getHours());
+        });
+        
+        // Создаем временные слоты только для доступных часов
+        const sortedHours = Array.from(availableHours).sort((a, b) => a - b);
+        sortedHours.forEach(hour => {
             const timeSlot = document.createElement('div');
             timeSlot.className = 'time-slot';
             timeSlot.textContent = formatTimeSlot(hour);
@@ -316,12 +460,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             
             timeSlotsContainer.appendChild(timeSlot);
-        }
-        
-        // Показываем кнопку регистрации если время уже выбрано
-        if (registrationActions && selectedTime !== null) {
-            registrationActions.style.display = 'block';
-        }
+        });
     }
 
     // Инициализация формы регистрации
@@ -378,15 +517,33 @@ document.addEventListener('DOMContentLoaded', function() {
         
         console.log('Найден слот для записи:', matchingApplication);
         
-        // Формируем URL для POST запроса на новый endpoint
-        const url = baseurl + '/applications-to-donors/register/' + matchingApplication.id;
+        // Получаем donor_id из localStorage (сохранен при входе на странице профиля)
+        const donorId = localStorage.getItem('donor_id');
+        if (!donorId) {
+            alert('Ошибка: ID донора не найден. Пожалуйста, войдите в систему заново.');
+            window.location.href = '/login';
+            return;
+        }
+        
+        // Формируем URL для POST запроса
+        const url = baseurl + '/applications-to-donors/';
+        
+        // Подготавливаем данные для отправки
+        const requestData = {
+            application_id: matchingApplication.id,
+            donor_id: parseInt(donorId),
+            status: 'pending' // Статус по умолчанию для новой записи
+        };
+        
+        console.log('Отправка данных:', requestData);
         
         fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            credentials: 'include' // Важно: включаем cookies для передачи сессии
+            credentials: 'include', // Важно: включаем cookies для передачи сессии
+            body: JSON.stringify(requestData)
         })
             .then(response => {
                 if (!response.ok) {
