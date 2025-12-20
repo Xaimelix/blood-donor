@@ -160,5 +160,8 @@ app.add_middleware(
 
 if __name__ == "__main__":
     import uvicorn
-    logger.info("Запуск приложения...")
-    uvicorn.run(app, host="127.0.0.1", port=5000, log_level="info")
+    # Для Docker используем 0.0.0.0, для локальной разработки можно использовать 127.0.0.1
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "5000"))
+    logger.info(f"Запуск приложения на {host}:{port}...")
+    uvicorn.run(app, host=host, port=port, log_level="info")
