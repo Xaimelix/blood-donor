@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
@@ -18,8 +19,11 @@ from data import db_session
 templates = Jinja2Templates(directory="templates")
 
 
-def init_db(db_path: str = "database.sqlite") -> None:
+def init_db(db_path: str = None) -> None:
     """Инициализация базы данных"""
+    if db_path is None:
+        # Читаем путь из переменной окружения или используем значение по умолчанию
+        db_path = os.getenv("DATABASE_PATH", "database.sqlite")
     db_session.global_init(db_path)
 
 
