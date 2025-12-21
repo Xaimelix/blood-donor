@@ -1,0 +1,13 @@
+{
+    email 1032251953@pfur.ru
+}
+
+donorconnect.ru, www.donorconnect.ru {
+    # Все запросы идут на Python backend
+    reverse_proxy blood-donor-app-prod:5000 {
+        header_up Host {host}
+        header_up X-Real-IP {remote}
+        header_up X-Forwarded-For {remote}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
