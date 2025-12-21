@@ -1,4 +1,4 @@
-let baseurl = 'https://donorconnect.ru';
+let baseurl = window.location.origin;
 let selectedPlaceId = null;
 let selectedPlaceData = null;
 let selectedDate = null;
@@ -22,7 +22,8 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        const url = baseurl + '/places/';
+        const url = baseurl + 'places/';
+        console.log('Запрос к:', url);    // Отладка
         
         fetch(url, {
             method: 'GET',
