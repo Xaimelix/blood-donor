@@ -6,7 +6,6 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: blood-donor-app-prod
-    command: python app.py
     expose:
       - "5000"
     environment:
@@ -39,24 +38,28 @@ services:
         reservations:
           cpus: '0.5'
           memory: 512M
-    caddy:
-      image: caddy:2-alpine
-      container_name: caddy-proxy
-      ports:
-        - "80:80"      # HTTP (автоматически редиректит на HTTPS)
-        - "443:443"    # HTTPS
-      volumes:
-        - ./Caddyfile:/etc/caddy/Caddyfile:ro  # Конфиг (read-only)
-        - caddy_data:/data                       # Сертификаты
-        - caddy_config:/config                   # Конфигурация Caddy
-    depends_on:
-      - web
     # Логирование
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy-proxy
+    ports:
+      - "80:80"      # HTTP (автоматически редиректит на HTTPS)
+      - "443:443"    # HTTPS
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro  # Конфиг (read-only)
+      - caddy_data:/data                       # Сертификаты
+      - caddy_config:/config                   # Конфигурация Caddy
+    restart: unless-stopped
+    networks:
+      - caddy_net
+    depends_on:
+      - web
 
 networks:
   caddy_net:
