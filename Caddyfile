@@ -1,13 +1,19 @@
 {
+    # Email для Let's Encrypt (обязательно для автоматического HTTPS)
     email 1032251953@pfur.ru
 }
 
+# Ваш домен (можно указать несколько через запятую)
 donorconnect.ru, www.donorconnect.ru {
-    # Все запросы идут на Python backend
+    # Все запросы проксируются на приложение
     reverse_proxy blood-donor-app-prod:5000 {
+        # Передаем оригинальный Host заголовок
         header_up Host {host}
+        # Передаем реальный IP клиента
         header_up X-Real-IP {remote}
+        # Передаем цепочку проксированных IP
         header_up X-Forwarded-For {remote}
+        # Передаем протокол (http/https)
         header_up X-Forwarded-Proto {scheme}
     }
 }
