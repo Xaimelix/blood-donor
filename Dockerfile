@@ -6,13 +6,11 @@ WORKDIR /app
 
 # Устанавливаем системные зависимости
 # libzbar0 и libzbar-dev для pyzbar (штрих-коды)
-# libgl1 для opencv-python
+# opencv-python-headless не требует OpenGL библиотек
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libzbar0 \
     libzbar-dev \
-    libgl1-mesa-glx \
-    libglib2.0-0 \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
