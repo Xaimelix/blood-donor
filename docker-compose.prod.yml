@@ -29,14 +29,6 @@ services:
       start_period: 40s
     networks:
       - caddy_net
-    # Ограничения ресурсов для production
-    deploy:
-      resources:
-        limits:
-          cpus: '2'
-          memory: 1G
-        reservations:
-          memory: 512M
     # Логирование
     logging:
       driver: "json-file"
